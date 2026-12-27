@@ -1,0 +1,100 @@
+"""Optional local smoke test. Requires Playwright and a local Chromium build."""
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def exercise(browser, path, width):
+    mobile = width < 800
+    context = browser.new_context(
+        viewport={"width": width, "height": 840},
+        is_mobile=mobile,
+        has_touch=mobile,
+        reduced_motion="reduce",
+        offline=True,
+    )
+    page = context.new_page()
+    page.set_default_timeout(5000)
+    errors, network = [], []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.on("request", lambda req: network.append(req.url)
+            if req.url.startswith(("http:", "https:")) else None)
+    page.goto(path.as_uri())
+    find = page.locator
+
+    def press(selector):
+        (find(selector).tap if mobile else find(selector).click)()
+
+    def check_layout():
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        assert not network, network
+        assert not errors, errors
+
+    def download(selector, original=None):
+        with page.expect_download() as info:
+            press(selector)
+        text = info.value.path().read_text(encoding="utf-8-sig")
+        if original:
+            assert text == (ROOT / original).read_text(encoding="utf-8-sig")
+        return text
+
+    download("#template", "records/template.md")
+    press("#reveal")
+    assert "先选" in find("#warning").inner_text()
+    readings = find(".readings").inner_text()
+    press("[data-shape=a]")
+    assert find(".readings").inner_text() == readings
+    press("label:has(input[value='0'])")
+    press("#reason summary")
+    find("#reason textarea").fill("依据甲")
+    press("#reveal")
+    for i in range(3):
+        press(f"[data-point='{i}']")
+        assert find("#formula code").count() == 2
+    assert "核对失败" not in find("#proof").inner_text()
+    check_layout()
+
+    press("#next")
+    assert "待揭晓" in find("#future").inner_text()
+    press("label:has(input[value='2'])")
+    press("#reveal")
+    assert find("#future .yes").count() == 1
+    press("[data-view=before]")
+    assert find("#future .yes").count() == 0
+    press("[data-view=after]")
+    check_layout()
+
+    press("#next")
+    press("label:has(input[value='1'])")
+    press("#reveal")
+    assert "P08" in find("#result").inner_text()
+    for key, count in [("priority", 10), ("inline", 11), ("all", 21)]:
+        press(f"[data-filter={key}]")
+        assert find("#table-list tbody tr").count() == count
+        check_layout()
+    download("#proof [data-file=csv]", "data/brand_pairs.csv")
+    press("#next")
+    download("#contents [data-file=example]", "records/example.md")
+    find('select[data-entry="0"]').select_option(label="修正判断")
+    find('[data-entry="0"][data-field=note]').fill("依据乙")
+    report = download("#export")
+    assert all(item in report for item in ["依据甲", "依据乙", "修正判断", "P08"])
+    press("#closeDialog")
+    press("#redo")
+    assert find("#progress").inner_text() == "2 / 3"
+    page.reload()
+    assert find("#progress").inner_text() == "0 / 3"
+    check_layout()
+    context.close()
+    print("PASS", path.name, width)
+
+
+if __name__ == "__main__":
+    with sync_playwright() as p:
+        chromium = p.chromium.launch()
+        for path in [ROOT / "index.html", ROOT / "dist/ai-evidence-lab.html"]:
+            for width in (1366, 390):
+                exercise(chromium, path, width)
+        chromium.close()
