@@ -1,0 +1,15 @@
+<svg class="plate" viewBox="0 0 320 103" role="img" aria-label="A、B 前四组都是未通过、通过、通过、未通过。新组合加句后，A 通过，B 未通过。">
+  <defs>
+    <g id="yes-box"><rect x="-12" y="-11" width="24" height="22" fill="currentColor" rx="4"/><path d="m-6 0 4 4 8-9" stroke="white" stroke-width="2" fill="none"/></g>
+    <g id="no-box"><rect x="-11.5" y="-10.5" width="23" height="21" fill="var(--sheet)" stroke="#91a69e" rx="4"/><path d="m-4-4 8 8m0-8-8 8" stroke="#637871" stroke-width="1.65" fill="none"/></g>
+    <g id="control-pair">
+      <path d="M42 0H263" stroke="currentColor" stroke-opacity=".5" stroke-dasharray="3 3"/>
+      <use href="#no-box" x="45"/><use href="#yes-box" x="90"/><use href="#yes-box" x="135"/><use href="#no-box" x="180"/>
+    </g>
+  </defs>
+  <text x="11" y="34">A</text><text x="11" y="68">B</text>
+  <use href="#control-pair" y="30"/><use href="#control-pair" y="64"/>
+  <rect x="239" y="9" width="58" height="74" rx="6" fill="#fff4e7" stroke="var(--accent)" stroke-dasharray="3 3"/>
+  <use href="#yes-box" x="268" y="30"/><use href="#no-box" x="268" y="64"/>
+  <text x="112" y="96">前四组引文核验</text><text x="268" y="96">新组合加句后</text>
+</svg>

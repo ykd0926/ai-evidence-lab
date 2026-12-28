@@ -46,6 +46,19 @@ def exercise(browser, path, width):
         assert find("#review table").count()==1
         download("#review .save-note", "records/"+slug+".md")
 
+    # Opening a reader example must not count as an attempt or overwrite a record.
+    assert find("#judgments .judgment").count() == 3
+    press("#samples-toggle")
+    assert find("#judgments details[open]").count() == 3
+    for slug in ("industrial-rsi", "geo-rsi", "recommendation"):
+        key = "sample-" + slug
+        sample = download(f"#{key} a[data-file]", f"records/{key}.md")
+        assert all(v in sample for v in ("虚构", "复核证据", "改判条件", "杨凯迪（Cody）"))
+    press("#samples-toggle")
+    assert find("#judgments details[open]").count() == 0
+    assert find("#progress").inner_text() == "0 / 3"
+    check_layout()
+
     review("industrial-rsi")
     download("#template", "records/template.md")
     press("#reveal")

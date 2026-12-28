@@ -191,8 +191,38 @@
   const portable=document.body.hasAttribute('data-portable');
   const fileMode=location.protocol==='file:' || portable;
   const isLocal=fileMode || ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
-  const homeTitle='AI 真的变好了吗？——两个可以亲手验证的研究反例';
-  const homeSummary='杨凯迪（Cody）的交互研究手记。用两组公开合成反例和一张脱敏配对表，核对点云、改稿和推荐中的判断。';
+  // The static overview also works as the home view when entering from a deep link.
+  const homePage=window.LAB_HOME;
+  let overview=$('#judgments');
+  function homeSection(home){
+    if(!home){overview?.remove();return}
+    if(!overview){
+      $('.intro').insertAdjacentHTML('afterend',homePage.html);
+      overview=$('#judgments');
+    }
+    if(!overview.isConnected)$('.intro').after(overview);
+    if(overview.dataset.ready)return;
+    overview.dataset.ready='true';
+    const toggle=$('#samples-toggle'),samples=all('#judgments .specimen');
+    const expanded=()=>samples.every(el=>el.open);
+    function reflect(){
+      toggle.setAttribute('aria-expanded',String(expanded()));
+      toggle.textContent=expanded()?'收起全部示例':'展开全部示例';
+    }
+    toggle.hidden=false;
+    toggle.onclick=()=>{
+      const open=!expanded();
+      samples.forEach(el=>{el.open=open});
+      reflect();
+    };
+    samples.forEach(el=>el.addEventListener('toggle',reflect));
+    overview.querySelectorAll('[data-lab]').forEach(link=>{
+      const i=Number(link.dataset.lab);
+      const note=link.hasAttribute('data-read-note');
+      link.href=portable?'#'+pages[i].slug+(note?'/review':''):pageHref(i)+(note?'#review':'');
+    });
+    fixDownloads(overview);
+  }
   const pageHref=i=>new URL(pages[i].slug+'/'+(fileMode?'index.html':''),base).href;
   const routeSlug=()=>{
     if(fileMode)return location.hash.slice(1).split('/')[0]||entry;
@@ -202,10 +232,6 @@
   let activeEdition=entry;
   function setStudy(study) {
     const canon=$('#study-canonical'), schema=$('#study-schema'), line=$('.study-line');
-    if(!study){
-      canon?.remove();schema?.remove();line?.remove();
-      return;
-    }
     const link=canon||document.createElement('link');
     link.id='study-canonical';link.rel='canonical';link.href=study.canonical;
     if(!canon)document.head.append(link);
@@ -213,6 +239,7 @@
     script.type='application/ld+json';script.id='study-schema';
     script.textContent=JSON.stringify(study.graph);
     if(!schema)document.head.append(script);
+    if(!study.eyebrow){line?.remove();return}
     const label=line||document.createElement('div');
     label.className='study-line';label.textContent=study.eyebrow;
     if(!line)$('.intro-copy').prepend(label);
@@ -222,12 +249,13 @@
     activeEdition=slug;
     document.body.dataset.edition=slug;
     const heading=home?'AI 真的变好了吗？':n.heading;
-    document.title=home?homeTitle:n.title;
-    $('meta[name="description"]').content=home?homeSummary:n.summary;
+    document.title=home?homePage.title:n.title;
+    $('meta[name="description"]').content=home?homePage.summary:n.summary;
     const punctuation=document.createElement('span');
     punctuation.textContent='？';
     const study=home?null:n.study;
-    setStudy(study);
+    setStudy(home?homePage:study);
+    homeSection(home);
     if(study){
       const at=heading.indexOf('，')+1;
       const first=document.createElement('span');
@@ -271,12 +299,17 @@
       document.getElementById(location.hash.split('/')[1]).scrollIntoView();
     }
   }
-  function go(next){
+  function go(next,readNote=false){
     const slug=next===-1?'home':pages[next].slug;
-    const target=fileMode?'#'+slug:next===-1?base.href:pageHref(next);
+    const target=fileMode?'#'+slug+(readNote?'/review':''):next===-1?base.href:pageHref(next)+(readNote?'#review':'');
     if(new URL(target,location.href).href!==location.href)history.pushState(null,'',target);
     index=Math.max(0,next);view='after';
     showEdition(slug);setPage();
+    if(readNote){
+      $('#review').focus({preventScroll:true});
+      $('#review').scrollIntoView({block:'start'});
+      return;
+    }
     if(next===-1 || $('.stages').getBoundingClientRect().top<0)window.scrollTo(0,0);
     $('h1').tabIndex=-1;$('h1').focus({preventScroll:true});
   }
@@ -683,6 +716,11 @@
   document.addEventListener('click',e=>{
     const el=e.target.closest('button, a');if(!el)return;
     const d=el.dataset;
+    if(d.lab!==undefined){
+      if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+      e.preventDefault();go(Number(d.lab),d.readNote!==undefined);
+      return;
+    }
     if(el.matches('[data-task],[data-next-study],.brand')){
       if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
       e.preventDefault();

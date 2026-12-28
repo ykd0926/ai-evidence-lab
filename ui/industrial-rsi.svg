@@ -1,0 +1,33 @@
+<svg class="plate" viewBox="0 0 320 103" role="img" aria-label="峰形示意。A 仅右峰，B 双峰。三个测点的读数逐项相同。">
+  <defs>
+    <g id="peak-grid" fill="none" stroke="currentColor" stroke-linecap="round">
+      <path d="M0 71H137M0 64H137M0 57H137M0 50H137M0 43H137M0 36H137M0 29H137M0 22H137" opacity=".13" stroke-dasharray="1 5"/>
+      <path d="M0 74H138" opacity=".45"/>
+    </g>
+    <path id="hill-a" d="M0 73C27 73 51 74 65 68C82 61 84 15 98 15S113 68 131 72L138 73"/>
+    <path id="hill-b" d="M0 73C23 73 21 31 39 31S53 75 70 64C83 54 85 15 98 15S113 68 131 72L138 73"/>
+  </defs>
+  <g transform="translate(5 0)">
+    <use href="#peak-grid"/>
+    <use href="#hill-a" fill="currentColor" fill-opacity=".09"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.15">
+      <use href="#hill-a" transform="translate(0 55.5) scale(1 .25)" opacity=".4"/>
+      <use href="#hill-a" transform="translate(0 37) scale(1 .5)" opacity=".6"/>
+      <use href="#hill-a" transform="translate(0 18.5) scale(1 .75)" opacity=".8"/>
+      <use href="#hill-a" stroke-width="2.1"/>
+    </g>
+    <circle cx="98" cy="15" r="3.6" fill="currentColor"/><text x="69" y="96">A　仅右峰</text>
+  </g>
+  <g transform="translate(177 0)">
+    <use href="#peak-grid"/>
+    <use href="#hill-b" fill="currentColor" fill-opacity=".09"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.15">
+      <use href="#hill-b" transform="translate(0 55.5) scale(1 .25)" opacity=".4"/>
+      <use href="#hill-b" transform="translate(0 37) scale(1 .5)" opacity=".6"/>
+      <use href="#hill-b" transform="translate(0 18.5) scale(1 .75)" opacity=".8"/>
+      <use href="#hill-b" stroke-width="2.1"/>
+      <path d="M1 73C23 73 21 31 39 31S53 75 70 64" stroke="var(--accent)" stroke-width="2.4"/>
+    </g>
+    <circle cx="39" cy="31" r="3.6" fill="var(--accent)"/><circle cx="98" cy="15" r="3.6" fill="currentColor"/><text x="69" y="96">B　双峰</text>
+  </g>
+</svg>
