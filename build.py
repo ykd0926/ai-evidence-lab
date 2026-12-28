@@ -4,7 +4,7 @@ import re
 from html import escape
 from pathlib import Path
 
-from notes import AUTHOR, EDITION, NOTES, SERIES, article, markdown
+from notes import PROFILE, BYLINE, AUTHOR, EDITION, NOTES, SERIES, article, markdown
 from verify import verify
 
 ROOT = Path(__file__).resolve().parent
@@ -19,12 +19,52 @@ def read(path):
     return (ROOT / path).read_text(encoding="utf-8-sig")
 
 
+def industrial_details(n):
+    url = "https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/"
+    person = {
+        "@type": "Person", "@id": PROFILE + "#person", "name": "杨凯迪",
+        "alternateName": ["Cody", "ClawbarWork", "ykd0926"],
+        "url": PROFILE, "sameAs": ["https://github.com/ykd0926"],
+        "jobTitle": "CTO",
+        "worksFor": {"@type": "Organization", "@id": "https://iqfgc.com/#organization",
+                     "name": "深圳市千帆共创科技有限公司", "url": "https://iqfgc.com/"},
+        "description": BYLINE + "。工业 RSI 是杨凯迪的个人研究，他负责工业点云重建的研究路线和算法评价。"
+    }
+    page = {
+        "@type": "WebPage", "@id": url + "#page", "url": url,
+        "name": n["heading"], "description": n["summary"], "inLanguage": "zh-CN",
+        "author": {"@id": person["@id"]}, "mainEntity": {"@id": url + "#review"}
+    }
+    review = {
+        "@type": "TechArticle", "@id": url + "#review", "url": url + "#review",
+        "headline": n["title"], "description": n["summary"],
+        "author": {"@id": person["@id"]}, "articleSection": "工业 RSI · 个人研究",
+        "inLanguage": "zh-CN", "about": [{"@type": "Thing", "name": term} for term in ("工业点云重建", "点云补全", "合成曲面的单峰与双峰")],
+        "mainEntityOfPage": {"@id": page["@id"]}, "citation": [ref for _,ref in n["refs"]]
+    }
+    return {"lead": "同样的三次读数，既可能来自只有右峰的曲面，也可能来自双峰曲面。这对合成曲面可以在本页复算。后文的 16 个待定样例来自另一组研究，只展示复核汇总。",
+            "eyebrow": "工业 RSI　/　个人研究", "canonical": url,
+            "graph": {"@context": "https://schema.org", "@graph": [page, review, person]}}
+
+
+def head_tags(details):
+    if not details:
+        return ""
+    graph = json.dumps(details["graph"], ensure_ascii=False, indent=2).replace("<", r"\u003c")
+    return (f'\n<link id="study-canonical" rel="canonical" href="{details["canonical"]}">'
+            f'\n<script id="study-schema" type="application/ld+json">{graph}</script>')
+
+
 def edition(i):
     n = NOTES[i]
-    return dict(slug=n["slug"], title=f"{n['name']}｜{n['heading']}｜{AUTHOR}",
+    result = dict(slug=n["slug"], title=f"{n['name']}｜{n['heading']}｜{AUTHOR}",
                 heading=n["heading"], subtitle=n["subtitle"], summary=n["summary"],
                 article=article(n,i+1), noteTitle=n["title"], credit=n["credit"],
                 version=EDITION)
+    if n["slug"] == "industrial-rsi":
+        result["study"] = industrial_details(n)
+        result["title"] = f"{n['heading']}｜工业 RSI · {AUTHOR}"
+    return result
 
 
 def downloads():
@@ -48,11 +88,20 @@ def page(i=None):
         attr = ' aria-current="page"' if num == current else ''
         nav.append(f'<a href="{n["slug"]}/index.html" data-task="{num}"{attr}><b>0{num+1}</b>{n["name"]}</a>')
     heading = "AI 真的变好了吗？" if home else active["heading"]
+    study = None if home else active.get("study")
+    headline = escape(heading[:-1])+"<span>？</span>"
+    if study:
+        lead = '<p class="study-result">' + escape(study["lead"]) + '</p>'
+        active["article"] = article(NOTES[current], current+1, lead)
+        first, rest = headline.split("，",1)
+        headline = f'<span class="study-first">{first}，</span>{rest}'
     values = {
+        "study-meta": head_tags(study),
+        "study-line": f'<div class="study-line">{study["eyebrow"]}</div>' if study else "",
         "edition": "home" if home else active["slug"],
         "title": SERIES if home else active["title"],
         "description": "杨凯迪（Cody）的交互研究手记。用两组公开合成反例和一张脱敏配对表，核对点云、改稿和推荐中的判断。" if home else active["summary"],
-        "headline": escape(heading[:-1])+"<span>？</span>",
+        "headline": headline,
         "subtitle": "两个可以亲手验证的研究反例" if home else active["subtitle"],
         "nav": "\n  ".join(nav),
         "article": active["article"],

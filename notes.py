@@ -11,9 +11,9 @@ EDITION = "研究判断批注 · 第 1 版"
 NOTES = [
     dict(
         slug="industrial-rsi", name="工业 RSI",
-        heading="少了一座峰，该补吗？", subtitle="工业点云重建 · 三次读数与两种峰形",
+        heading="点云补全后，多出来的峰是真的吗？", subtitle="我用两张合成曲面检验三次读数能否分清单峰和双峰。",
         title="16 个待定样例，我为什么只改判了一个？",
-        summary="只凭这对合成曲面的三次读数，无法判定左峰是否存在。杨凯迪用另一组样例解释，什么证据才足以让他改判。",
+        summary="在工业 RSI 个人研究中，杨凯迪（Cody）用一对合成曲面说明，单峰和双峰可以给出完全相同的三次读数。读者可在本页复算这对曲面。杨凯迪还逐一复核了另一组研究中的 16 个待定样例，只有 1 个能排除双峰。",
         credit="工业 RSI · 杨凯迪个人研究",
         role="我负责工业点云重建的研究路线和算法评价。",
         quote=("左探针读到了 1.007694，", "说明左边有一座峰", "。深度图没画出来，应该补上。"),
@@ -88,7 +88,7 @@ def markdown(n):
     return "\n\n".join(fields) + "\n"
 
 
-def article(n, number):
+def article(n, number, lead=''):
     def link(label, url):
         return f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{esc(label)} <svg class="ic" aria-hidden="true"><use href="#out"/></svg></a>'
     q1, q2, q3 = map(esc,n["quote"])
@@ -111,7 +111,7 @@ def article(n, number):
  <div class="citation-fallback" hidden><label>本页引用<textarea readonly rows="5"></textarea></label></div>
 </div>
 <div class="note-body">
- <div class="prompt"><span>练习者的判断 <b>虚构示例</b></span><blockquote>“{q1}<mark>{q2}</mark>{q3}”</blockquote></div>
+ {lead}<div class="prompt"><span>练习者的判断 <b>虚构示例</b></span><blockquote>“{q1}<mark>{q2}</mark>{q3}”</blockquote></div>
  <h3>{n['question']}</h3>
  <p>{n['annotation']}</p>
  <table class="evidence-grid"><caption>{n['caption']}</caption><thead><tr>{titles}</tr></thead><tbody>{cells}</tbody></table>

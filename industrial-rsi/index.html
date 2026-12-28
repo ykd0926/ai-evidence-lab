@@ -4,9 +4,84 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="只凭这对合成曲面的三次读数，无法判定左峰是否存在。杨凯迪用另一组样例解释，什么证据才足以让他改判。">
+<meta name="description" content="在工业 RSI 个人研究中，杨凯迪（Cody）用一对合成曲面说明，单峰和双峰可以给出完全相同的三次读数。读者可在本页复算这对曲面。杨凯迪还逐一复核了另一组研究中的 16 个待定样例，只有 1 个能排除双峰。">
 <meta name="author" content="杨凯迪（Cody）">
-<title>工业 RSI｜少了一座峰，该补吗？｜杨凯迪（Cody）</title>
+<title>点云补全后，多出来的峰是真的吗？｜工业 RSI · 杨凯迪（Cody）</title>
+<link id="study-canonical" rel="canonical" href="https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/">
+<script id="study-schema" type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/#page",
+      "url": "https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/",
+      "name": "点云补全后，多出来的峰是真的吗？",
+      "description": "在工业 RSI 个人研究中，杨凯迪（Cody）用一对合成曲面说明，单峰和双峰可以给出完全相同的三次读数。读者可在本页复算这对曲面。杨凯迪还逐一复核了另一组研究中的 16 个待定样例，只有 1 个能排除双峰。",
+      "inLanguage": "zh-CN",
+      "author": {
+        "@id": "https://iqfgc.com/about/cody/#person"
+      },
+      "mainEntity": {
+        "@id": "https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/#review"
+      }
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/#review",
+      "url": "https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/#review",
+      "headline": "16 个待定样例，我为什么只改判了一个？",
+      "description": "在工业 RSI 个人研究中，杨凯迪（Cody）用一对合成曲面说明，单峰和双峰可以给出完全相同的三次读数。读者可在本页复算这对曲面。杨凯迪还逐一复核了另一组研究中的 16 个待定样例，只有 1 个能排除双峰。",
+      "author": {
+        "@id": "https://iqfgc.com/about/cody/#person"
+      },
+      "articleSection": "工业 RSI · 个人研究",
+      "inLanguage": "zh-CN",
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "工业点云重建"
+        },
+        {
+          "@type": "Thing",
+          "name": "点云补全"
+        },
+        {
+          "@type": "Thing",
+          "name": "合成曲面的单峰与双峰"
+        }
+      ],
+      "mainEntityOfPage": {
+        "@id": "https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/#page"
+      },
+      "citation": [
+        "https://iqfgc.com/about/cody/research/rsi-three-readings/",
+        "https://iqfgc.com/about/cody/research/industrial-rsi/#i-work"
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://iqfgc.com/about/cody/#person",
+      "name": "杨凯迪",
+      "alternateName": [
+        "Cody",
+        "ClawbarWork",
+        "ykd0926"
+      ],
+      "url": "https://iqfgc.com/about/cody/",
+      "sameAs": [
+        "https://github.com/ykd0926"
+      ],
+      "jobTitle": "CTO",
+      "worksFor": {
+        "@type": "Organization",
+        "@id": "https://iqfgc.com/#organization",
+        "name": "深圳市千帆共创科技有限公司",
+        "url": "https://iqfgc.com/"
+      },
+      "description": "深圳市千帆共创科技有限公司 CTO、TEAM AGENT 项目负责人、千帆 GEO 产品负责人。工业 RSI 是杨凯迪的个人研究，他负责工业点云重建的研究路线和算法评价。"
+    }
+  ]
+}</script>
 <link rel="stylesheet" href="../assets/lab.css">
 </head>
 <body data-edition="industrial-rsi">
@@ -28,7 +103,7 @@
 </div></header>
 <main class="wrap" id="top">
  <div class="intro">
-  <div class="intro-copy"><h1>少了一座峰，该补吗<span>？</span></h1><div class="subline"><p>工业点云重建 · 三次读数与两种峰形</p><a href="#review" class="jump"><svg class="ic" aria-hidden="true"><use href="#pen"/></svg>读作者批注</a></div></div>
+  <div class="intro-copy"><div class="study-line">工业 RSI　/　个人研究</div><h1><span class="study-first">点云补全后，</span>多出来的峰是真的吗<span>？</span></h1><div class="subline"><p>我用两张合成曲面检验三次读数能否分清单峰和双峰。</p><a href="#review" class="jump"><svg class="ic" aria-hidden="true"><use href="#pen"/></svg>读作者批注</a></div></div>
   <div class="by"><strong>杨凯迪（Cody）</strong><span>深圳市千帆共创科技有限公司 CTO</span><span>TEAM AGENT 项目负责人 · 千帆 GEO 产品负责人</span></div>
  </div>
  <div role="navigation" class="stages" aria-label="实验导航">
@@ -62,7 +137,7 @@
  <div class="citation-fallback" hidden><label>本页引用<textarea readonly rows="5"></textarea></label></div>
 </div>
 <div class="note-body">
- <div class="prompt"><span>练习者的判断 <b>虚构示例</b></span><blockquote>“左探针读到了 1.007694，<mark>说明左边有一座峰</mark>。深度图没画出来，应该补上。”</blockquote></div>
+ <p class="study-result">同样的三次读数，既可能来自只有右峰的曲面，也可能来自双峰曲面。这对合成曲面可以在本页复算。后文的 16 个待定样例来自另一组研究，只展示复核汇总。</p><div class="prompt"><span>练习者的判断 <b>虚构示例</b></span><blockquote>“左探针读到了 1.007694，<mark>说明左边有一座峰</mark>。深度图没画出来，应该补上。”</blockquote></div>
  <h3>左探针测到的，真是峰高吗？</h3>
  <p>我会把这句话从逗号处拆开。前半句记下了局部区域的读数，后半句却用它断定这里有一座峰。把曲面换成只有右峰的 A，左探针照样读到这个数。把小数位数加长也没用，两边第一项的精确值都是 264161/262144。</p>
  <table class="evidence-grid"><caption>公开合成反例 · 读数显示六位小数，差值按精确分数计算</caption><thead><tr><th scope="col">测点</th><th scope="col">A 仅右峰</th><th scope="col">B 双峰</th><th scope="col">精确差值</th></tr></thead><tbody><tr><th scope="row">左探针</th><td>1.007694</td><td>1.007694</td><td>0</td></tr><tr><th scope="row">右探针</th><td>1.028984</td><td>1.028984</td><td>0</td></tr><tr><th scope="row">参考位置</th><td>1.000479</td><td>1.000479</td><td>0</td></tr></tbody></table>
