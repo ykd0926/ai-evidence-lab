@@ -35,6 +35,17 @@ class NotesTests(unittest.TestCase):
             self.assertIn("配套技术文章", links)
         self.assertEqual(downloads().count(post), 1)
 
+    def test_geo_rsi_companion_next_to_worksheet(self):
+        sheet = "https://ykd0926.github.io/ai-evidence-lab/geo-rsi/acceptance/"
+        post = "https://www.cnblogs.com/team-agent/p/24103065"
+        for i, note in enumerate(NOTES):
+            self.assertEqual(page(i).count(post), int(note["slug"] == "geo-rsi"))
+            self.assertNotIn(post, markdown(note))
+        links = page(1).split('href="' + sheet + '"', 1)[1].split("</div>", 1)[0]
+        self.assertIn('href="' + post + '"', links)
+        self.assertIn("配套技术文章 · GEO 优化怎么验收？", links)
+        self.assertEqual(downloads().count(post), 1)
+
     def test_recommendation_companion(self):
         url = "https://www.cnblogs.com/team-agent/p/24102468"
         for i, note in enumerate(NOTES):

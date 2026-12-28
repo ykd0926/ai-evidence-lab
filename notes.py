@@ -129,10 +129,12 @@ def article(n, number, lead=''):
  </aside>"""
     if slug == "geo-rsi":
         sheet = "https://ykd0926.github.io/ai-evidence-lab/geo-rsi/acceptance/"
+        post = "https://www.cnblogs.com/team-agent/p/24103065"
+        post_label = "配套技术文章 · GEO 优化怎么验收？两份回答都引用了新文案，为什么我没把它推到全站"
         companion = f"""
  <aside aria-label="GEO 改稿评审练习">
   <strong>配套练习 · GEO 优化怎么验收？</strong>
-  <div class="footnotes">{link("填写 GEO 改稿评审单", sheet)}</div>
+  <div class="footnotes">{link("填写 GEO 改稿评审单", sheet)}{link(post_label, post)}</div>
   <p>逐句批改一份模拟报告，再对照杨凯迪（Cody）的批改意见。你也可以填写自己的脱敏报告，在本机下载记录。离线反例由千帆 GEO 团队构造，评审意见和改判条件是杨凯迪作为千帆 GEO 产品负责人的个人判断。</p>
  </aside>"""
     if "companion" in n:
