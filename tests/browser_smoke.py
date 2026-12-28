@@ -163,4 +163,6 @@ if __name__ == "__main__":
         for path in [ROOT / "index.html", ROOT / "dist/ai-evidence-lab.html"]:
             for width in (1366, 390):
                 exercise(chromium, path, width)
+        from acceptance_smoke import exercise_local
+        exercise_local(chromium)
         chromium.close()

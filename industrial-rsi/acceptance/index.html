@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="杨凯迪（Cody）工业 RSI 个人研究。用公开合成算例核对三次读数、判断左峰和自动补峰，保存初判、复核证据和改判条件。">
+<meta name="author" content="杨凯迪（Cody）">
+<link rel="canonical" href="https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/acceptance/">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light"><title>点云补全验收单 · 杨凯迪（Cody）</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#102e40;--ink2:#264354;--green:#006756;--sage:#e5f2ed;--rust:#a6451f;--wash:#f2f6f5;--gray:#526875;--rule:#cfdbdd;--mono:Consolas,monospace}
+body{margin:0;color:var(--ink);background:#fff;font:16px/1.8 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif}
+h1,h2,p,figure,blockquote{margin:0}a{color:var(--green);text-underline-offset:.24em;text-decoration-color:#88b8aa;overflow-wrap:anywhere}
+a:hover{text-decoration-color:currentColor}a,button,input,select,textarea,summary{-webkit-tap-highlight-color:transparent}button,input,select,textarea{font:inherit;color:inherit}summary,button,select{cursor:pointer}button{background:none;border:0;padding:0}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #bd6225;outline-offset:3px}svg,img{display:block}strong{font-weight:650}img{max-width:100%}[hidden],.print{display:none!important}
+.top{border-bottom:1px solid var(--rule);background:#fff;position:sticky;top:0;z-index:5}
+.top nav,.imprint,.tabs,.mast,.rail,.tools,.refs,.endwhite,.zoomhead{display:flex;align-items:center}
+.top nav{max-width:1180px;width:91%;margin:auto;min-height:66px;justify-content:space-between;gap:14px}
+.top a,.endwhite a,.stub a,.plain{text-decoration:none}
+.imprint{gap:10px;font-weight:700;font-size:17px;letter-spacing:.01em}
+.imprint svg{color:var(--green)}.imprint span{border-left:1px solid var(--rule);padding-left:11px;font-size:14px;font-weight:450;color:var(--gray)}
+.tabs{align-self:stretch;gap:28px}.tabs a{font-size:15px;font-weight:550;display:flex;align-items:center;color:var(--gray);border-bottom:3px solid transparent;height:100%;padding-top:3px}
+.tabs a[aria-current=page]{border-color:var(--green);color:var(--green);font-weight:700}
+.download,.refs{font-size:14px;font-weight:600}.download span{font-size:18px}
+main{width:min(90%,900px);margin:0 auto 84px}main>section{padding-top:50px;scroll-margin-top:72px}#story{max-width:780px;margin:auto}
+.mast{font-size:14px;letter-spacing:.07em;color:var(--green);font-weight:600;gap:14px;margin-bottom:16px}
+.mast:before{content:"";display:inline-block;background:var(--green);width:28px;height:2px}.dot{color:var(--gray);letter-spacing:0;border-left:1px solid var(--rule);padding-left:14px;line-height:1.1;font-weight:450}
+h1{font-size:clamp(30px,3.55vw,43px);line-height:1.36;letter-spacing:-.025em;font-weight:730;text-wrap:balance}h1 span{display:block}
+article{font-size:17px;line-height:1.98;color:var(--ink2)}article p{margin:17px 0;text-wrap:pretty}article p:first-of-type,.identity{border-bottom:1px solid var(--rule);padding-bottom:25px;margin:17px 0 29px;color:var(--gray);font-size:15px}
+article p:first-of-type strong,.identity strong{color:var(--ink);font-size:16px}
+article h1,h2,article strong{color:var(--ink)}
+article h2{margin:43px 0 12px;line-height:1.48;font-size:clamp(22px,2.35vw,27px);font-weight:690;text-wrap:balance;letter-spacing:-.01em}
+article blockquote, .feedback{background:var(--sage);border-left:3px solid #147861;padding:16px 21px;margin:17px 0}
+article blockquote p:first-of-type,article blockquote p{margin:0;padding:0;border:0;color:#0b493f;font-size:17px;font-weight:550}
+article blockquote:first-of-type p:first-of-type{font-size:20px;line-height:1.75;font-weight:580}
+article ul{padding-left:23px}article li{margin:10px 0}li::marker{color:var(--green)}
+code{font:95% var(--mono);background:var(--wash);padding:2px 5px;white-space:normal;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;line-height:1.58;font-size:15px;text-align:left;color:var(--ink);font-variant-numeric:tabular-nums}
+article table{margin:20px 0 25px}table tr{border-bottom:1px solid var(--rule)}
+th,td{padding:12px 14px}th{font-size:14px;background:#e9f0ef;font-weight:640;color:#254851}
+td:first-child{font-weight:580}table.measure td:not(:first-child){font:16px var(--mono);letter-spacing:.01em}table.measure td:not(:first-child),table.measure th:not(:first-child){text-align:right}
+.measure th:nth-child(2),.measure td:nth-child(2){color:#065840;background:#eef7f3}.decision td:first-child{width:30%}.decision td:nth-child(2),.decision td:last-child{width:35%}
+figure{margin:24px 0 4px}figure button{cursor:zoom-in;display:block;width:100%;background:#fff;border:1px solid var(--rule)}
+figcaption,.foot{color:var(--gray);font-size:14px;line-height:1.75;margin:10px 0 24px}article em{font-style:normal}.stub{display:flex;align-items:center;gap:16px;justify-content:space-between;border:1px solid var(--rule);border-radius:6px;padding:12px 17px;margin:20px 0;color:var(--gray);font-size:14px}
+.stub a{font-weight:650;white-space:nowrap;font-size:15px}.endwhite{margin-top:28px;justify-content:space-between;background:var(--wash);padding:20px 24px;font-size:14px;color:var(--gray);gap:16px;flex-wrap:wrap}.endwhite strong{color:var(--ink);font-size:17px}
+#sheet{max-width:844px;margin:auto}.identity{margin-bottom:20px;padding-bottom:17px}.lede{color:var(--ink2);text-wrap:pretty;line-height:1.84}
+.metadata,.case-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:24px 0 30px}.metadata label,.case-grid label,.free{display:block;font-size:15px;font-weight:600;min-width:0}
+.metadata label span,.free span{font-weight:400;padding-left:9px;color:var(--gray);font-size:13px}
+input:not([type=radio]),select,textarea{display:block;width:100%;min-width:0;border:1px solid #b2c5c8;background:white;line-height:1.6;min-height:46px;border-radius:5px;font-size:16px;padding:9px 12px;font-weight:400;margin-top:6px}textarea{resize:vertical}textarea[readonly]{background:#f5f8f7}::placeholder{color:#627581}input[type=radio]{margin:0;accent-color:var(--green);width:16px;height:16px;flex:none}
+.minor{display:flex;justify-content:space-between;align-items:baseline;font-weight:680;margin-bottom:9px}.minor small{color:var(--gray);font-size:13px;font-weight:400}
+.stage{margin:34px 0 0;padding-top:26px;border-top:1px solid var(--rule)}
+.stage h2{font-size:23px;line-height:1.5;display:flex;align-items:center;gap:14px;margin-bottom:19px;scroll-margin-top:103px;outline:none}
+.stage h2 b{color:var(--green);font:600 18px var(--mono);border-right:1px solid var(--rule);padding-right:13px;line-height:1.25}
+fieldset{min-width:0;border:0;margin:18px 0;padding:0}legend{font-size:15px;font-weight:620;padding:0;margin-bottom:6px}
+.choices{display:flex;gap:9px;flex-wrap:wrap}
+.choices label{display:flex;gap:9px;align-items:center;padding:8px 15px;font-size:15px;border-radius:5px;cursor:pointer;color:var(--ink2);border:1px solid #beced1;min-height:44px}
+.choices label:has(input:checked){color:#065441;background:var(--sage);border-color:var(--green);box-shadow:0 0 0 .5px var(--green)}
+.choices label:has(input:disabled){cursor:default;background:#f6f8f8;color:#73838b}.choices label:has(input:checked:disabled){color:var(--ink);font-weight:600;border-color:#587483;box-shadow:none}
+.free{margin:19px 0}.rail,.tools,.refs{flex-wrap:wrap;gap:10px 16px}.rail{margin:17px 0}.tools{border-top:1px solid var(--rule);padding:21px 0 8px}.rail span,.limits,.intro,#frozen{color:var(--gray);font-size:14px;line-height:1.8}
+.solid,.plain,.danger,.zoomhead button{display:inline-flex;align-items:center;justify-content:center;min-height:45px;padding:9px 16px;font-size:15px;font-weight:600;border-radius:5px;line-height:1.5}
+.solid{background:var(--green);color:white;padding:12px 21px}.solid:hover{background:#064e43;color:#fff}.plain{border:1px solid #abc0bf;color:var(--green);background:white}.plain:hover,.zoomhead button:hover{background:var(--wash)}.danger{color:#a43e1e;margin-left:auto}.danger:hover{background:#fff4ef}
+.case-grid{grid-template-columns:1fr 1fr;margin:15px 0 17px}.refs{gap:9px 21px;font-weight:500}
+details{margin:16px 0;background:#f2f6f7;padding:10px 16px;border-radius:5px;font-size:15px}details p{margin:8px 0}.deep{margin:8px 0}
+summary{color:var(--green);font-size:15px;padding:5px 0;font-weight:600}
+.notice{color:var(--rust);font-size:15px;line-height:1.8;font-weight:600;text-wrap:pretty;margin:19px 0 10px;scroll-margin-top:120px;outline:none}
+.notice:empty{display:none}.feedback{font-size:15px}.limits{margin-top:12px}
+#zoom{width:min(96vw,1450px);height:94vh;max-height:94dvh;overflow:hidden;border:none;padding:0;background:white}dialog::backdrop{background:#061f30bd}.zoomhead{justify-content:space-between;border-bottom:1px solid var(--rule);min-height:52px;padding:0 12px}.zoomhead button{font-size:15px;color:var(--ink)}.scroll{height:calc(100% - 53px);overflow:auto;overscroll-behavior:contain}.scroll img{margin:auto;max-height:100%;object-fit:contain;max-width:100%}.scroll.expanded img{max-width:none;max-height:none}
+#resetBox{padding:23px;width:min(92vw,455px);border:0;border-radius:8px;color:var(--ink)}#resetBox h2{font-size:21px;margin-bottom:6px}#resetBox .tools{padding:14px 0 0;margin-top:15px}
+@media(max-width:720px){
+.top nav{flex-wrap:wrap;gap:0;min-height:88px;width:90%}.imprint{gap:7px;font-size:16px}.imprint svg{width:30px}.imprint span{font-size:13px;padding-left:8px}.download{font-size:13px}.tabs{order:3;width:100%;gap:25px;height:41px}.tabs a{font-size:14px}main>section{padding-top:25px;scroll-margin-top:98px}
+article{font-size:16px;line-height:1.9}h1{font-size:clamp(25px,6.8vw,32px);line-height:1.46}article h2{font-size:22px;margin-top:31px}article p:first-of-type,.identity{font-size:14px;margin:13px 0 19px;padding-bottom:17px}
+article blockquote{padding:13px 15px}article blockquote:first-of-type p:first-of-type{font-size:18px}
+th,td{padding:10px 6px;font-size:13px}th{font-size:12px}table.measure td:not(:first-child){font-size:clamp(11px,3.1vw,14px);letter-spacing:0}table.measure td,table.measure th{padding:11px 3px}table.measure td:first-child{font-size:12px}
+.stub{display:block;padding:12px 16px}.stub a{display:inline-block;margin-top:4px}.mast{font-size:13px;gap:10px;margin-bottom:12px}
+.metadata{grid-template-columns:1fr 1fr;gap:10px}.metadata label:last-child{grid-column:span 2}.case-grid{grid-template-columns:1fr;gap:14px}
+.choices{gap:7px}.choices label{padding:8px 10px;gap:6px;font-size:14px}.stage h2{font-size:20px;gap:9px;scroll-margin-top:124px}.stage h2 b{font-size:16px;padding-right:9px}
+.tools .danger{margin-left:0}.rail,.tools{gap:11px}.identity span{display:inline-block}.stage{margin-top:24px;padding-top:21px}
+}
+@media(max-width:370px){.imprint span{display:none}.metadata{grid-template-columns:1fr}.metadata label:last-child{grid-column:auto}table.measure th,table.measure td:first-child{font-size:11px}table.measure td,table.measure th{padding-inline:2px}.choices label{font-size:13px}}
+
+@media(min-width:820px){article h1 span:nth-child(n+2){display:inline}}
+@media(max-width:359px){article h1{font-size:7.2vw}}
+.required{color:var(--rust)}
+@page{size:A4;margin:13mm 15mm 12mm}
+@media print{
+  .screen,dialog{display:none!important}.print{display:block!important}
+  body{background:white;font-size:10.2pt;color:#132d3d;line-height:1.48;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #paper h1{font-size:23pt;margin:3.8mm 0 0;font-weight:700}#paper h2{font-size:12.4pt;margin:5.2mm 0 1.5mm;display:flex;align-items:center;gap:3mm;break-after:avoid}
+  #paper h2 b{color:var(--green);font:600 11.7pt var(--mono)}.pftop,.pfmeta,.pfmeta>div,.pfline,.pfset>div{display:flex;align-items:baseline}
+  .pftop{justify-content:space-between;color:var(--green);font-size:10pt;border-bottom:1.5pt solid var(--green);padding-bottom:2mm}
+  .pfby{margin-top:1.5mm;color:var(--gray);font-size:10pt}.pfmeta{gap:5mm;margin:4.4mm 0}.pfmeta>div{flex:1;gap:2mm;font-size:9.5pt;font-weight:560}
+  .pfmeta span,.pfline>span{min-width:0;flex:1;border-bottom:1px solid #9aabb2;min-height:6.1mm;font-size:10pt;padding-left:1.6mm;overflow-wrap:anywhere;font-weight:400}
+  .pfin{font-size:9.8pt;margin:1.5mm 0 2.3mm}#paper th,#paper td{font-size:9.6pt;padding:1.25mm 3.3mm}#paper .measure td:not(:first-child){font:10pt var(--mono)}
+  .pfset{border-top:1px solid var(--rule);margin:1mm 0 1mm;font-size:9.6pt;break-inside:avoid}
+  .pfset>div{align-items:center;flex-wrap:wrap;padding:1.4mm 0;border-bottom:1px solid #e3e9eb;gap:2mm 5mm}
+  .pfset strong,.pfline strong{font-size:9.7pt;width:31mm;font-weight:600}
+  .pfline{padding:1.4mm 0;break-inside:avoid}.mark{white-space:nowrap;color:var(--ink2)}.mark i{display:inline-block;width:3.2mm;height:3.2mm;border:1px solid #718891;margin-right:1.5mm;vertical-align:-.4mm;background:white}
+  .mark i.picked{background:#00594d;box-shadow:inset 0 0 0 1.6pt white}
+  .pfsmall,.pfend{color:#435c68;font-size:9.1pt;line-height:1.7;break-inside:avoid}.pfsmall{margin-top:2.3mm}
+  .pfend{margin-top:5mm;border-top:1px solid #82a19a;padding-top:2.8mm}.pfend b{color:var(--green)}
+}
+#initial{scroll-margin-top:118px}
+@media(max-width:720px){.metadata input,.case-grid select,textarea{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="top screen"><nav>
+ <div class="imprint"><svg width="36" height="28" viewBox="0 0 36 28" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 22h4c4 0 5-9 8-9s3 9 6 9 4-16 8-16 4 16 8 16"/><path d="M1 25h34" opacity=".24"/><circle cx="13" cy="7" r="2.5" fill="#be561d" stroke="none"/></svg>工业 RSI <span>个人研究</span></div>
+ <div class="tabs"><a href="#initial">填写初判</a><a target="_blank" rel="noopener noreferrer" href="https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/">工业 RSI 实验 ↗</a></div>
+ <a class="download" href="blank-a4.pdf" download="点云补全验收单-A4.pdf">A4 空白单 <span aria-hidden="true">↓</span></a>
+</nav></header>
+<main class="screen">
+ <section id="sheet" aria-label="点云补全验收单">
+  <div class="mast"><span>合成样例 01</span><span class="dot">验收单 v1.0</span></div>
+  <h1>点云补全验收单</h1>
+  <div class="identity">研究与示例设计　<strong>杨凯迪（Cody）</strong>　<span>工业 RSI 个人研究</span></div>
+  <p class="lede">你拿到两份重建结果。A 只有右峰，B 左右各有一座峰。先按手上的三次读数签一份意见，再看原图。只在本机填写，不会提交给任何人。</p>
+  <noscript><p>互动填写需启用 JavaScript。也可下载 <a href="blank-a4.pdf" download>A4 验收单</a> 或 <a href="blank.md" download>空白 Markdown</a>，先填写初判，再看<a href="three-readings.png">原始对照图</a>与<a href="https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/#review">研究者批注</a>。</p></noscript>
+  <form id="work" autocomplete="off">
+   <div class="metadata">
+    <label>填写人<span>可选</span><input id="who" type="text" maxlength="36" placeholder="姓名或代号"></label>
+    <label>填写日期<input type="date" id="day"></label>
+    <label>记录编号<span>可选</span><input type="text" id="record" maxlength="32" placeholder="自定编号"></label>
+   </div>
+   <div class="measurement"><div class="minor">三次测量核对表 <small>读数显示六位小数</small></div><table class="measure">
+<thead>
+<tr>
+<th>测量位置</th>
+<th style="text-align:right">给定读数</th>
+<th style="text-align:right">A 仅右峰</th>
+<th style="text-align:right">B 双峰</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>左探针</td>
+<td style="text-align:right">1.007694</td>
+<td style="text-align:right">1.007694</td>
+<td style="text-align:right">1.007694</td>
+</tr>
+<tr>
+<td>右探针</td>
+<td style="text-align:right">1.028984</td>
+<td style="text-align:right">1.028984</td>
+<td style="text-align:right">1.028984</td>
+</tr>
+<tr>
+<td>参考位置</td>
+<td style="text-align:right">1.000479</td>
+<td style="text-align:right">1.000479</td>
+<td style="text-align:right">1.000479</td>
+</tr>
+</tbody>
+</table></div>
+   <section class="stage" id="initial"><h2><b>01</b> 只看读数，你会怎么签？</h2>
+    <div id="beforeGroup"><fieldset><legend>哪份结果与三次读数吻合？</legend><div class="choices"><label><input type="radio" name="firstmatch" value="两份均吻合">两份均吻合</label><label><input type="radio" name="firstmatch" value="仅 A">仅 A</label><label><input type="radio" name="firstmatch" value="仅 B">仅 B</label><label><input type="radio" name="firstmatch" value="均不吻合">均不吻合</label><label><input type="radio" name="firstmatch" value="待核">待核</label></div></fieldset>
+<fieldset><legend>左峰是否存在？</legend><div class="choices"><label><input type="radio" name="firstpeak" value="已证实">已证实</label><label><input type="radio" name="firstpeak" value="已排除">已排除</label><label><input type="radio" name="firstpeak" value="待定">待定</label></div></fieldset>
+<fieldset><legend>仅凭这组读数，允许自动补峰吗？</legend><div class="choices"><label><input type="radio" name="firstallow" value="允许">允许</label><label><input type="radio" name="firstallow" value="暂缓">暂缓</label></div></fieldset></div>
+    <label class="free">我这样判断的依据<span>可选</span><textarea id="why" maxlength="180" rows="2" placeholder="先记下你最看重的测点或疑问。"></textarea></label>
+    <div class="rail" id="revealRow"><button type="button" id="reveal" class="solid">保留初判，查看对照图 →</button><span id="progress" aria-live="polite">已选 0 / 3 项</span></div>
+    <div id="frozen" hidden>初判已保留。下面的复核意见可单独修改。</div>
+   </section>
+   <div id="review" hidden>
+    <section class="stage"><h2 id="second" tabindex="-1"><b>02</b> 把 A 和 B 分别当作真值</h2>
+     <figure><img src="peaks.png" alt="原图显示左图只有右峰，右图为双峰。两张曲面的测量结果完全相同。"><figcaption>杨凯迪（Cody）原图 · 两张合成曲面</figcaption></figure>
+     <details><summary>查看测量位置与精确读数的原始对照图</summary><div class="deep"><button class="open-img" type="button" aria-label="放大查看完整原图"><img alt="仅右峰与双峰的峰形、三次测量位置和原始读数对照" src="three-readings.png"></button></div><p>左探针读到的是局部测量值。两个候选在这一项的精确值均为 264161/262144，三个测点的精确差值都为零。</p></details>
+     <p class="intro">假设只能按这三个数处理下列两个已知样例。两种做法分别会在哪个样例上出错？</p>
+     <div class="case-grid">
+       <label>一律输出双峰<select id="dual"><option value="">选择后果</option><option>A 被添了左峰</option><option>B 被漏掉左峰</option><option>两例都判对</option></select></label>
+       <label>一律输出仅右峰<select id="right"><option value="">选择后果</option><option>A 被添了左峰</option><option>B 被漏掉左峰</option><option>两例都判对</option></select></label>
+     </div>
+     <div id="caseResult" class="feedback" aria-live="polite" hidden></div>
+     <label class="free">我的复核证据<textarea id="evidence" maxlength="360" rows="3" placeholder="指出具体的测点、数值、图中位置或公开出处，并说明这条证据能排除什么。"></textarea></label>
+     <div class="refs"><a target="_blank" rel="noopener noreferrer" href="https://iqfgc.com/about/cody/research/rsi-three-readings/">公开读数复算 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/#review">研究者批注 ↗</a></div>
+    </section>
+    <section class="stage"><h2><b>03</b> 逐项填写复核意见</h2>
+     <div class="rail"><p class="intro">初判与复核意见将分开保存。</p><button type="button" id="carry" class="plain">沿用我的初判</button></div>
+     <fieldset><legend>哪份结果与三次读数吻合？</legend><div class="choices"><label><input type="radio" name="finalmatch" value="两份均吻合">两份均吻合</label><label><input type="radio" name="finalmatch" value="仅 A">仅 A</label><label><input type="radio" name="finalmatch" value="仅 B">仅 B</label><label><input type="radio" name="finalmatch" value="均不吻合">均不吻合</label><label><input type="radio" name="finalmatch" value="待核">待核</label></div></fieldset>
+<fieldset><legend>左峰是否存在？</legend><div class="choices"><label><input type="radio" name="finalpeak" value="已证实">已证实</label><label><input type="radio" name="finalpeak" value="已排除">已排除</label><label><input type="radio" name="finalpeak" value="待定">待定</label></div></fieldset>
+<fieldset><legend>仅凭这组读数，允许自动补峰吗？</legend><div class="choices"><label><input type="radio" name="finalallow" value="允许">允许</label><label><input type="radio" name="finalallow" value="暂缓">暂缓</label></div></fieldset>
+     <label class="free">什么证据会让我改判？<textarea id="condition" maxlength="360" rows="3" placeholder="如果能补测，哪种结果会排除 A 或 B？计入误差后结论还成立吗？"></textarea></label>
+     <label class="free">给接手人的一句话<span>可选</span><textarea id="handover" maxlength="200" rows="2" placeholder="下一步可以做什么，哪一步需要先停下？"></textarea></label>
+     <details id="expert"><summary>对照杨凯迪（Cody）的验收意见</summary>
+       <p><strong>两份读数均吻合，左峰待定，暂缓自动补峰。</strong> 暂缓这一步也不能据此认定 A 就是真值。</p>
+       <p>如果一项独立观测计入误差后仍能排除 A、支持 B，我才支持补峰。反向排除 B 且支持 A，才支持仅右峰。两者都能解释就继续待定，都解释不了先回查测量和模型。这里没有实际补测。</p>
+       <p id="comparison"></p>
+     </details>
+     <div class="rail"><button type="button" class="solid" id="export">下载复核记录 ↓</button><span>Markdown · 保留初判与复核意见</span></div>
+    </section>
+   </div>
+   <p class="notice" id="notice" role="status" tabindex="-1"></p>
+   <div class="tools">
+    <button id="resume" type="button" class="plain">保存可续填副本</button>
+    <button id="printBtn" type="button" class="plain">打印当前记录</button>
+    <a class="plain" href="data:text/markdown;charset=utf-8;base64,IyDngrnkupHooaXlhajpqozmlLbljZUKCioq5bel5LiaIFJTSSDkuKrkurrnoJTnqbYgwrcg5pWZ5a2m5qC35L6LIDAxIMK3IOesrCAxLjAg54mIKiogIArnoJTnqbbkuI7npLrkvovorr7orqHjgIDmnajlh6/ov6rvvIhDb2R577yJICAK5aGr5YaZ5Lq677yI5Y+v6YCJ77yJ44CAX19fX19fX1/jgIDjgIDml6XmnJ/jgIBfX19fX19fX+OAgOOAgOiusOW9lee8luWPt++8iOWPr+mAie+8ieOAgF9fX19fX19fCgrku4XnlKjkuo7moLjlr7nkuIDkuKrlhazlvIDlkIjmiJDlj43kvovjgIJBIOS7heacieWPs+WzsO+8jEIg5Li65Y+M5bOw44CC5Y+q5Yet5LiL6KGo5L2c5Yid5Yik44CC5q+P6KGM6YCJ5LiA6aG544CC5aGr5YaZ5Lq65a+56Ieq5bex55qE5Yik5pat6LSf6LSj77yM56CU56m26ICF572y5ZCN5LiN5Luj6KGo5pu/5aGr5YaZ5Lq6562+5a2X44CCCgp8IOa1i+mHj+S9jee9riB8IOe7meWumuivu+aVsCB8IEEg5LuF5Y+z5bOwIHwgQiDlj4zls7AgfAp8IC0tLSB8IC0tLTogfCAtLS06IHwgLS0tOiB8Cnwg5bem5o6i6ZKIIHwgMS4wMDc2OTQgfCAxLjAwNzY5NCB8IDEuMDA3Njk0IHwKfCDlj7PmjqLpkoggfCAxLjAyODk4NCB8IDEuMDI4OTg0IHwgMS4wMjg5ODQgfAp8IOWPguiAg+S9jee9riB8IDEuMDAwNDc5IHwgMS4wMDA0NzkgfCAxLjAwMDQ3OSB8CgojIyAxIMK3IOWIneWIpAoKLSDor7vmlbDlkLvlkIjjgIDilqEg5Lik5Lu95Z2H5ZC75ZCI44CA4pahIOS7hSBB44CA4pahIOS7hSBC44CA4pahIOWdh+S4jeWQu+WQiOOAgOKWoSDlvoXmoLgKLSDlt6bls7DlrZjlnKjjgIDilqEg5bey6K+B5a6e44CA4pahIOW3suaOkumZpOOAgOKWoSDlvoXlrpoKLSDoh6rliqjooaXls7DjgIDilqEg5YWB6K6444CA4pahIOaague8kwotIOWIneWIpOS+neaNruOAgF9fX19fX19fCgojIyAyIMK3IOWvueeFp+WkjeaguAoK6L2u5rWB5LulIEEg5ZKMIEIg5Li65bey55+l55qE5ZCI5oiQ55yf5YC877yM5YaZ5piO5q+P56eN5Zu65a6a5aSE55CG5Zyo5LuA5LmI5oOF5Ya15LiL5Lya6ZSZ44CCCgotIOS4gOW+i+i+k+WHuuWPjOWzsOaXtu+8jF9fX19fX19fCi0g5LiA5b6L6L6T5Ye65LuF5Y+z5bOw5pe277yMX19fX19fX18KLSDmiJHmoLjlr7nnmoTor4Hmja7vvIjmtYvngrnjgIHor7vmlbDjgIHljp/lm77miJblh7rlpITvvInjgIBfX19fX19fXwoKIyMgMyDCtyDlpI3moLjmhI/op4EKCi0g6K+75pWw5ZC75ZCI44CA4pahIOS4pOS7veWdh+WQu+WQiOOAgOKWoSDku4UgQeOAgOKWoSDku4UgQuOAgOKWoSDlnYfkuI3lkLvlkIjjgIDilqEg5b6F5qC4Ci0g5bem5bOw5a2Y5Zyo44CA4pahIOW3suivgeWunuOAgOKWoSDlt7LmjpLpmaTjgIDilqEg5b6F5a6aCi0g6Ieq5Yqo6KGl5bOw44CA4pahIOWFgeiuuOOAgOKWoSDmmoLnvJMKLSDmlLnliKTmnaHku7bvvIjlk6rmnaHop4LmtYvog73mjpLpmaTlk6rnp43op6Pph4rvvIzorqHlhaXor6/lt67lkI7mmK/lkKbku43miJDnq4vvvInjgIBfX19fX19fXwotIOe7meaOpeaJi+S6uueahOS4gOWPpeivneOAgF9fX19fX19fCgpb5Y6f5aeL5a+554Wn5LiO5aSN566XXShodHRwczovL2lxZmdjLmNvbS9hYm91dC9jb2R5L3Jlc2VhcmNoL3JzaS10aHJlZS1yZWFkaW5ncy8pIMK3IFvkuKrkurrmibnms6hdKGh0dHBzOi8veWtkMDkyNi5naXRodWIuaW8vYWktZXZpZGVuY2UtbGFiL2luZHVzdHJpYWwtcnNpLyNyZXZpZXcpCgrlm77kuK3or7vmlbDmmL7npLrlha3kvY3lsI/mlbDjgILlj6rorqjorrrmjIflrprnmoTkuKTkuKrlgJnpgInvvIzmnKrlrp7pmYXooaXmtYvjgILlj6bkuIDnu4QgMjQzIOS+i+WPquacieaxh+aAu++8jOS4jeiDveaNruatpOWIpOaWreeOsOWcuuaAp+iDveOAguacrOWNleS4jeiDveS9nOS4uueUn+S6p+aUvuihjOWHreivgeOAggo=" download="点云补全验收单-空白.md">空白 Markdown ↓</a>
+    <button id="clear" class="danger" type="button">清空重填</button>
+   </div>
+   <p class="limits"><strong>填写说明</strong>　关闭或刷新前请保存可续填副本，重新打开副本即可接着填写。本页不上传内容。选择“下载复核记录”可导出完整文字记录。</p>
+   <p class="limits"><strong>适用范围</strong>　指定合成模型中的一对候选，未做第四次测量。两种固定处理只作教学对照。另一组 243 个合成样例仅有汇总，不能用于推算产线性能。本单不能作为设备或生产放行凭证。</p>
+  </form>
+ </section>
+</main>
+<dialog id="zoom"><div class="zoomhead"><button id="scale" type="button">原尺寸查看</button><button id="close" type="button">关闭 ×</button></div><div class="scroll"></div></dialog>
+<dialog id="resetBox"><h2>清空这份验收单？</h2><p>当前填写的内容会清空，已经下载的文件会保留。</p><div class="tools"><button id="cancel" class="plain">取消</button><button class="danger" id="clearYes">确认清空</button></div></dialog>
+<section id="paper" class="print" aria-label="打印验收单"></section>
+<script id="saved" type="text/plain"></script>
+<script>'use strict';
+const $=s=>document.querySelector(s);
+const all=s=>Array.from(document.querySelectorAll(s));
+const textFields=['who','day','record','why','dual','right','evidence','condition','handover'];
+const list=['match','peak','allow'];
+const prompts=['读数吻合','左峰存在','自动补峰'];
+const variants=[['两份均吻合','仅 A','仅 B','均不吻合','待核'],['已证实','已排除','待定'],['允许','暂缓']];
+let frozen=false;
+const val=id=>$('#'+id).value.trim();
+const selected=(stage,k)=>$('input[name="'+stage+k+'"]:checked')?.value||'';
+const group=stage=>list.map(k=>selected(stage,k));
+const out=(name,content,type)=>{
+ const obj=URL.createObjectURL(new Blob([content],{type}));
+ const a=document.createElement('a'); a.href=obj;a.download=name;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(obj),10000);
+};
+function jump(el){el.scrollIntoView({block:'center'});el.focus({preventScroll:true})}
+function msg(s,bad){const n=$('#notice');n.textContent=s;n.style.color=bad?'var(--rust)':'var(--green)'}
+function openImage(img){
+ const full=img.cloneNode(); $('#zoom .scroll').replaceChildren(full);$('#zoom .scroll').classList.remove('expanded');
+ $('#scale').textContent='原尺寸查看';$('#zoom').showModal();
+}
+function bindImages(){
+ all('.open-img').forEach(x=>x.onclick=()=>openImage(x.querySelector('img')));
+}
+$('#scale').onclick=()=>{const el=$('#zoom .scroll');$('#scale').textContent=el.classList.toggle('expanded')?'适合窗口':'原尺寸查看';el.scrollTo(0,0)};
+$('#close').onclick=()=>$('#zoom').close();
+function setGroup(stage,vs){
+ vs.forEach((v,i)=>{for(const r of all('input[name="'+stage+list[i]+'"]'))r.checked=r.value===v});
+}
+function feedback(){
+ const cases=$('#caseResult');cases.hidden=!val('dual')||!val('right');
+ if(!cases.hidden){
+   const ok=$('#dual').selectedIndex===1&&$('#right').selectedIndex===2;
+   cases.textContent=(ok?'两处风险都找到了。':'再按已知真值核对一次。')+'一律输出双峰会给 A 添峰，一律输出仅右峰会漏掉 B 的左峰。两种假设处理各判对一例，不能据此估计算法准确率。';
+ }
+ const a=group('first'),b=group('final');
+ $('#progress').textContent='已选 '+a.filter(Boolean).length+' / 3 项';
+ const change=prompts.filter((_,i)=>b[i]&&b[i]!==a[i]);
+ $('#comparison').textContent=b.every(Boolean)?'与初判相比，'+(change.length?'你修改了「'+change.join('」「')+'」。':'你保留了三项初判。'):'';
+}
+function freeze(flag){
+ frozen=flag;
+ all('#beforeGroup input').forEach(n=>n.disabled=flag);
+ $('#why').readOnly=flag;
+ $('#revealRow').hidden=flag;$('#frozen').hidden=!flag;$('#review').hidden=!flag;
+ feedback();
+}
+function missing(stage){
+ let i=group(stage).findIndex(s=>!s);if(i<0)return false;
+ const result=$('input[name="'+stage+list[i]+'"]');
+ let div=result.closest('fieldset');div.querySelector('legend').classList.add('required');
+ $('#progress').textContent='请先选择「'+prompts[i]+'」';
+ if(stage==='final')msg('请补全复核意见中的「'+prompts[i]+'」。',true);
+ jump(result);return true;
+}
+$('#work').onsubmit=e=>e.preventDefault();
+$('#work').oninput=()=>{msg('');all('legend.required').forEach(el=>el.classList.remove('required'));feedback()};
+$('#work').onchange=feedback;
+$('#reveal').onclick=()=>{if(missing('first'))return;msg('');freeze(true);$('#second').focus({preventScroll:true});$('#second').scrollIntoView({block:'start'})};
+$('#carry').onclick=()=>{setGroup('final',group('first'));feedback();msg('')};
+function state(){
+ return {v:'1.0',frozen,first:group('first'),final:group('final'),values:Object.fromEntries(textFields.map(id=>[id,$('#'+id).value]))}
+}
+function init(){
+ const s=$('#saved').textContent.trim();
+ if(s){
+  try{
+   const data=JSON.parse(decodeURIComponent(s));if(data.v!=='1.0')throw Error();
+   for(const id of textFields)$('#'+id).value=data.values[id]||'';
+   setGroup('first',data.first);setGroup('final',data.final);freeze(!!data.frozen&&group('first').every(Boolean));
+   msg('已载入副本中的记录。后续修改请另存。');
+  }catch(e){msg('副本中的表单数据无法读取。请使用原来的记录。',true)}
+ }else{
+  const d=new Date();$('#day').value=new Date(d.getTime()-60000*d.getTimezoneOffset()).toISOString().slice(0,10);freeze(false);
+ }
+}
+// A saved copy carries both public figures with it, including on a second, offline save.
+async function portableImage(el){
+ if(el.src.startsWith('data:'))return el.src;
+ const res=await fetch(el.src,{credentials:'omit'});
+ if(!res.ok || !res.headers.get('content-type')?.startsWith('image/png'))throw Error('image');
+ const blob=await res.blob();
+ return new Promise((resolve,reject)=>{
+   const reader=new FileReader();
+   reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);
+ });
+}
+$('#resume').onclick=async()=>{
+ const copy=document.documentElement.cloneNode(true);
+ copy.querySelector('#saved').textContent=encodeURIComponent(JSON.stringify(state()));
+ copy.querySelector('#paper').replaceChildren();copy.querySelector('#zoom .scroll').replaceChildren();
+ copy.querySelector('a.download').href='https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/acceptance/blank-a4.pdf';
+ try{
+   const sources=await Promise.all(all('#review img').map(portableImage));
+   copy.querySelectorAll('#review img').forEach((img,i)=>{img.src=sources[i]});
+ }catch(error){msg('原图未能载入，暂未保存副本。请检查网络后重新保存，或打印当前记录。',true);return}
+ copy.querySelectorAll('dialog,details').forEach(x=>x.removeAttribute('open'));
+ copy.querySelectorAll('input,select,textarea').forEach(el=>{el.removeAttribute('checked');el.removeAttribute('disabled');el.removeAttribute('readonly')});
+ out('点云补全验收单-续填'+(val('day')?'-'+val('day'):'')+'.html','<!doctype html>\n'+copy.outerHTML,'text/html;charset=utf-8');
+ msg('已生成可续填的 HTML 文件。它包含你的本次填写内容，请保存在本机。');
+};
+$('#clear').onclick=()=>$('#resetBox').showModal();
+$('#cancel').onclick=()=>$('#resetBox').close();
+$('#clearYes').onclick=()=>{$('#resetBox').close();$('#work').reset();$('#saved').textContent='';textFields.forEach(id=>$('#'+id).value='');setGroup('first',[]);setGroup('final',[]);all('details').forEach(x=>x.open=false);msg('');init();window.scrollTo(0,0)};
+function safe(t){return t.replace(/([\\*\[\]<>_#|])/g,'\\$1').replace(/\n/g,'\n    ')}
+function captions(a){return a.map((v,i)=>'- '+prompts[i]+'　'+v).join('\n')}
+function desc(id){return safe(val(id)||'未填')}
+$('#export').onclick=()=>{
+ if(!frozen)return;
+ for(const [id,term] of [['dual','一律输出双峰的后果'],['right','一律输出仅右峰的后果'],['evidence','复核证据'],['condition','改判条件']]){
+  if(id==='condition'&&missing('final'))return;
+  if(!val(id)){const field=$('#'+id);msg('请填写「'+term+'」后再下载完整记录。也可以先保存可续填副本。',true);field.setCustomValidity('请填写'+term);jump(field);field.reportValidity();field.setCustomValidity('');return}
+ }
+ const x=group('first'),y=group('final'),diff=prompts.filter((_,i)=>x[i]!==y[i]);
+ const report=[
+ '# 点云补全验收记录',
+ '工业 RSI 个人研究 · 合成样例 01 · 验收单 v1.0  \n研究与示例设计　杨凯迪（Cody）  \n填写人　'+desc('who')+'　　日期　'+desc('day')+'　　记录编号　'+desc('record'),
+ '下列选择和意见由填写人记录，研究者署名仅用于说明示例出处。',
+ '## 三次测量',
+ 'A 仅右峰，B 双峰。给定读数与两个候选的读数逐项相同。左探针 1.007694，右探针 1.028984，参考位置 1.000479。显示六位小数，三项精确差值都为零。',
+ '## 我的初判',captions(x),'初判依据　'+desc('why'),
+ '## 我的复核证据','- 一律输出双峰　'+desc('dual')+'\n- 一律输出仅右峰　'+desc('right'),'证据　'+desc('evidence'),
+ '## 我的复核意见',captions(y),'与初判相比　'+(diff.length?'更改了'+diff.join('、'):'保留三项判断。'),
+ '改判条件　'+desc('condition'),'给接手人的话　'+desc('handover'),
+ '## 作者对照意见',
+ '杨凯迪（Cody）的判断为两份读数均吻合，左峰待定，暂缓自动补峰。若独立观测在计入误差后能排除仅右峰并支持双峰，才支持补峰。',
+ '仅限此对合成曲面及指定假设，未实际补测。两种固定处理是教学假设。另一组 243 个样例只公开汇总。不能推算产线准确率或用于生产放行。',
+ '[读数复算](https://iqfgc.com/about/cody/research/rsi-three-readings/) · [作者批注](https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/#review)'].join('\n\n')+'\n';
+ out('点云补全验收记录-v1.0.md','\ufeff'+report,'text/markdown;charset=utf-8');msg('已生成 Markdown 复核记录。原始判断、复核证据和改判条件均已保留。');
+};
+$('#printBtn').onclick=()=>{renderPaper(false);window.print()};
+window.addEventListener('beforeprint',()=>renderPaper(false));
+init();bindImages();
+function renderPaper(blank){
+ const h=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replace(/\n/g,'<br>');
+ const v=id=>blank?'':h(val(id));
+ function marked(options,sel){return options.map(t=>'<span class="mark"><i class="'+(!blank&&t===sel?'picked':'')+'"></i>'+h(t)+'</span>').join('')}
+ const three=st=>'<div class="pfset">'+prompts.map((t,i)=>'<div><strong>'+t+'</strong>'+marked(variants[i],selected(st,list[i]))+'</div>').join('')+'</div>';
+ const line=(title,id)=>'<div class="pfline"><strong>'+title+'</strong><span>'+v(id)+'</span></div>';
+ const bar=(k,t)=>'<h2><b>'+k+'</b>'+t+'</h2>';
+ const test=s=>'<div class="pfline"><strong>一律输出'+(s==='dual'?'双峰':'仅右峰')+'</strong><span>'+v(s)+'</span></div>';
+ $('#paper').innerHTML='<div class="pftop"><b>工业 RSI　/　个人研究</b><span>合成样例 01　 ·　 第 1.0 版</span></div>'+
+ '<h1>点云补全验收单</h1><p class="pfby">研究与示例设计　杨凯迪（Cody）</p>'+
+ '<div class="pfmeta">'+['填写人','填写日期','记录编号'].map((t,i)=>'<div>'+t+' <span>'+v(textFields[i])+'</span></div>').join('')+'</div>'+
+ '<p class="pfin">候选 A 仅有右峰，候选 B 为双峰。先根据下表做初判，再揭开原图复核。每行勾选一项。</p>'+
+ $('.measurement table').outerHTML+
+ bar('01','我的初判')+three('first')+line('初判依据','why')+
+ bar('02','对照复核')+'<p class="pfin">轮流把 A 和 B 当作已知真值。下面两种固定处理会在哪个样例上出错？错在哪里？</p>'+
+ test('dual')+test('right')+line('复核证据','evidence')+
+ bar('03','我的复核意见')+three('final')+line('改判条件','condition')+line('给接手人的话','handover')+
+ '<p class="pfsmall">改判条件请写明要排除的解释，以及计入误差后结论能否成立。三次读数显示至小数点后六位。</p>'+
+ '<div class="pfend"><b>教学用途</b>　仅限本题两种合成候选，未实际补测。另一组 243 例仅有汇总。本单不能作为生产放行凭证。<br>公开对照图与复算　https://iqfgc.com/about/cody/research/rsi-three-readings/</div>';
+}
+</script></body></html>
