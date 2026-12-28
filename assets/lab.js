@@ -136,8 +136,13 @@
       $('#toProof').onclick=()=>$('#proof').scrollIntoView({block:'start'});
     }
   }
+  function fixDownloads(container){
+    if(portable)return;
+    container.querySelectorAll('a[data-file]').forEach(a=>{
+      a.href=new URL(a.getAttribute('href'),base).href;
+    });
+  }
   function setPage(){
-    syncButtons('task',index);
     $('#progress').textContent=`${state.filter(s=>s.done).length} / 3`;
     $('#credit').textContent=tasks[index].credit;
     $('#sourceLink').href=tasks[index].src;
@@ -147,11 +152,95 @@
     $('#proof').hidden=!state[index].done;
     $('#proof').replaceChildren();
     if(state[index].done) [showSums,showContrast,showPairs][index]();
+    fixDownloads($('#proof'));
+  }
+  // Served folders have real links. Runtime state stays in memory, including across Back.
+  const pages=window.LAB_EDITIONS;
+  const entry=document.body.dataset.edition;
+  const base=new URL(entry==='home'?'./':'../',location.href);
+  const portable=document.body.hasAttribute('data-portable');
+  const fileMode=location.protocol==='file:' || portable;
+  const isLocal=fileMode || ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+  const homeTitle='AI 真的变好了吗？——两个可以亲手验证的研究反例';
+  const homeSummary='杨凯迪（Cody）的交互研究手记。用两组公开合成反例和一张脱敏配对表，核对点云、改稿和推荐中的判断。';
+  const pageHref=i=>new URL(pages[i].slug+'/'+(fileMode?'index.html':''),base).href;
+  const routeSlug=()=>{
+    if(fileMode)return location.hash.slice(1).split('/')[0]||entry;
+    const hit=pages.find(p=>location.pathname.replace(/index\.html$/,'').endsWith('/'+p.slug+'/'));
+    return hit?hit.slug:'home';
+  };
+  let activeEdition=entry;
+  function showEdition(slug) {
+    const n=pages[index],home=slug==='home';
+    activeEdition=slug;
+    document.body.dataset.edition=slug;
+    const heading=home?'AI 真的变好了吗？':n.heading;
+    document.title=home?homeTitle:n.title;
+    $('meta[name="description"]').content=home?homeSummary:n.summary;
+    const punctuation=document.createElement('span');
+    punctuation.textContent='？';
+    $('h1').replaceChildren(heading.slice(0,-1),punctuation);
+    $('.subline p').textContent=home?'两个可以亲手验证的研究反例':n.subtitle;
+    $('.brand').href=fileMode?(portable?'#home':new URL('index.html',base).href):base.href;
+    all('a[data-task]').forEach((link,i)=>{
+      link.href=portable?'#'+pages[i].slug:pageHref(i);
+      if(i===index)link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    });
+    const next=(index+1)%pages.length;
+    const nextLink=$('[data-next-study]');
+    nextLink.href=portable?'#'+pages[next].slug:pageHref(next);
+    nextLink.innerHTML='下一项 · '+tasks[next].name+' '+icon('arrow');
+    $('#review').innerHTML=n.article;
+    if(!portable){
+      $('#template').href=new URL('records/template.md',base).href;
+      $('.save-note').href=new URL('records/'+n.slug+'.md',base).href;
+    }
+    const fileAnchor=fileMode?'#'+slug+'/':'#';
+    $('.jump').href=fileAnchor+'review';
+    $('.back-bench').href=fileAnchor+'top';
+  }
+  function readRoute() {
+    const slug=routeSlug();
+    const i=pages.findIndex(n=>n.slug===slug);
+    const current=i>=0?slug:slug==='home'?'home':entry;
+    if(activeEdition!==current){
+      index=Math.max(0,pages.findIndex(n=>n.slug===current));
+      view='after';showEdition(current);setPage();
+    }
+    if(fileMode && /\/(review|top)$/.test(location.hash)) {
+      document.getElementById(location.hash.split('/')[1]).scrollIntoView();
+    }
   }
   function go(next){
-    index=next;view='after';setPage();
-    if($('.stages').getBoundingClientRect().top<0)$('.stages').scrollIntoView({block:'start'});
+    const slug=next===-1?'home':pages[next].slug;
+    const target=fileMode?'#'+slug:next===-1?base.href:pageHref(next);
+    if(new URL(target,location.href).href!==location.href)history.pushState(null,'',target);
+    index=Math.max(0,next);view='after';
+    showEdition(slug);setPage();
+    if(next===-1 || $('.stages').getBoundingClientRect().top<0)window.scrollTo(0,0);
+    $('h1').tabIndex=-1;$('h1').focus({preventScroll:true});
   }
+  function citation(i){
+    const item=pages[i];
+    const source=isLocal?tasks[i].src:pageHref(i)+'#review';
+    return '杨凯迪（Cody）．'+item.noteTitle+'［'+item.version+'］．'+item.credit+'。'
+      +(i===1?'杨凯迪负责产品决策与研究解读。':i===2?'数据来源为深圳市千帆共创科技有限公司。':'')
+      +(isLocal?'公开出处　':'批注　')+source+(i===2 && source!==paper?'　机构数据　'+paper:'');
+  }
+  async function copyNote(){
+    const text=citation(index),status=$('.copy-status'),panel=$('.citation-fallback');
+    panel.hidden=true;
+    try{
+      await navigator.clipboard.writeText(text);status.textContent='已复制引用，含研究归属与出处。';
+    }catch{
+      panel.hidden=false;
+      const field=panel.querySelector('textarea');field.value=text;field.select();
+      status.textContent='请复制下方选中的引用。';
+    }
+  }
+  addEventListener('popstate',readRoute);
+  addEventListener('hashchange',readRoute);
   // Keep the equality test exact even when the published integers exceed 2^53.
   const fraction=s=>s.split('/').map(BigInt);
   const sum=([a,b],[c,d])=>[a*d+b*c,b*d];
@@ -213,6 +302,7 @@
   function openDialog(title,body){
     $('#dialogTitle').textContent=title;
     $('#contents').innerHTML=body;
+    fixDownloads(dlg);
     dlg.showModal();
     dlg.scrollTop=0;
   }
@@ -257,6 +347,7 @@
       ...tasks.map((t,i)=>{
         const s=state[i];
         const lines=[`## 0${i+1}　${t.name} · ${s.done?'已核对':'未核对'}`,t.question,
+          '批注　'+citation(i),
           '公开资料　'+t.src,'取材　'+t.lookup,'归属　'+t.credit,
           '最初判断　'+(t.choices[s.pick]||'尚未选择'),'当时的依据',note(s.reason)];
         if(s.done)lines.push('看到的证据　'+t.evidence,'解释　'+t.why,'边界　'+t.limit,
@@ -275,7 +366,17 @@
   document.addEventListener('click',e=>{
     const el=e.target.closest('button, a');if(!el)return;
     const d=el.dataset;
-    if(d.task!==undefined)go(Number(d.task));
+    if(el.matches('[data-task],[data-next-study],.brand')){
+      if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+      e.preventDefault();
+      go(d.task!==undefined?Number(d.task):el.matches('.brand')?-1:(index+1)%pages.length);
+      return;
+    }
+    if(el.matches('[data-copy]'))copyNote();
+    if(fileMode && el.matches('.jump,.back-bench')){
+      e.preventDefault();history.pushState(null,'',el.href);readRoute();
+      if(el.matches('.jump'))$('#review').focus({preventScroll:true});
+    }
     if(d.goto!==undefined){dlg.close();go(Number(d.goto))}
     if(d.shape){shape=d.shape;refreshSurface(true)}
     if(d.probe!==undefined||d.point!==undefined){
@@ -294,5 +395,6 @@
   $('#showSources').onclick=sources;
   $('#showRecord').onclick=records;
   $('#closeDialog').onclick=()=>dlg.close();
-  setPage();
+  index=Math.max(0,pages.findIndex(n=>n.slug===entry));
+  showEdition(entry);setPage();readRoute();
 })();

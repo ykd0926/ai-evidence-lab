@@ -14,6 +14,18 @@
 
 ![反例实验室的工业 RSI 交互界面。选择仅右峰或双峰，查看三次读数，记录最初判断。](docs/preview.png)
 
+## 三份研究判断批注
+
+杨凯迪（Cody）的博客园账号为 ClawbarWork，GitHub 账号为 ykd0926。练习者的错误答卷是虚构示例。可先做题再看批注，也可以直接读静态表格、判断依据与改判条件。
+
+| 实验 | 完整批注（Markdown） | 归属 |
+| --- | --- | --- |
+| [工业 RSI 在线实验](https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/) · [页面源码](industrial-rsi/index.html) | [16 个待定样例，我为什么只改判了一个？](records/industrial-rsi.md) | 杨凯迪个人研究。单对曲面可以复算，另组 243 例仅核汇总。 |
+| [GEO-RSI 在线实验](https://ykd0926.github.io/ai-evidence-lab/geo-rsi/) · [页面源码](geo-rsi/index.html) | [新句子被引用了，我为什么还要保留原稿？](records/geo-rsi.md) | 千帆 GEO 团队构造离线情形，杨凯迪负责产品决策与解读。 |
+| [推荐判读 在线实验](https://ykd0926.github.io/ai-evidence-lab/recommendation/) · [页面源码](recommendation/index.html) | [同样有链接，为什么 P07 只算举例？](records/recommendation.md) | 千帆共创发布脱敏配对表，杨凯迪设计练习并撰写批注。 |
+
+在本地打开相应目录下的 `index.html`，或从项目根目录启动本地静态服务后访问 `/industrial-rsi/`、`/geo-rsi/`、`/recommendation/`。切换实验保留本次作答，刷新或关闭前请下载记录。批注也可以单独下载，下载内容不包含你的作答。
+
 ## 先动手
 
 1. 直接[打开在线演示](https://ykd0926.github.io/ai-evidence-lab/)，或下载源码并完整解压，用浏览器打开根目录的 `index.html`。无需登录、安装依赖或启动服务。
@@ -93,6 +105,8 @@ python verify.py
 | 生成单文件预览，并同步网页可下载的附件 | `python build.py` |
 | 运行标准库测试 | `python -m unittest discover -s tests` |
 | 可选浏览器测试，需本机已有 Python Playwright 与 Chromium，并先打包 | `python tests/browser_smoke.py` |
+
+批注文稿在 `notes.py`，页面共用 `ui/shell.html`。修改后运行 `python build.py` 同步四个页面、三份 Markdown 批注及单文件版。
 
 若要把实验带到另一台电脑，只需复制生成的 `dist/ai-evidence-lab.html`。修改空白模板、示例或 CSV 后请重新打包。浏览器测试使用断网模式，核对桌面和手机视口下的交互、表格、笔记及下载。
 

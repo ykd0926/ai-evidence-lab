@@ -40,6 +40,13 @@ def exercise(browser, path, width):
             assert text == (ROOT / original).read_text(encoding="utf-8-sig")
         return text
 
+    def review(slug):
+        assert find("#review .note-author").inner_text().strip()=="杨凯迪（Cody）"
+        assert "虚构示例" in find("#review .prompt").inner_text()
+        assert find("#review table").count()==1
+        download("#review .save-note", "records/"+slug+".md")
+
+    review("industrial-rsi")
     download("#template", "records/template.md")
     press("#reveal")
     assert "先选" in find("#warning").inner_text()
@@ -57,6 +64,7 @@ def exercise(browser, path, width):
     check_layout()
 
     press("#next")
+    review("geo-rsi")
     assert "待揭晓" in find("#future").inner_text()
     press("label:has(input[value='2'])")
     press("#reveal")
@@ -69,6 +77,7 @@ def exercise(browser, path, width):
     press("#next")
     press("label:has(input[value='1'])")
     press("#reveal")
+    review("recommendation")
     assert "P08" in find("#result").inner_text()
     for key, count in [("priority", 10), ("inline", 11), ("all", 21)]:
         press(f"[data-filter={key}]")

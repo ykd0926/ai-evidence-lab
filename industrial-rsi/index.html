@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="只凭这对合成曲面的三次读数，无法判定左峰是否存在。杨凯迪用另一组样例解释，什么证据才足以让他改判。">
+<meta name="author" content="杨凯迪（Cody）">
+<title>工业 RSI｜少了一座峰，该补吗？｜杨凯迪（Cody）</title>
+<link rel="stylesheet" href="../assets/lab.css">
+</head>
+<body data-edition="industrial-rsi">
+<svg width="0" height="0" class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M12 6q-4-3-10-2v15q6-1 10 2 4-3 10-2V4q-6-1-10 2Zm0 0v15"/></symbol>
+ <symbol id="notes" viewBox="0 0 24 24"><path d="M5 4h14v17H5zM9 2v4m6-4v4m-6 5h6m-6 5h4"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+ <symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+ <symbol id="again" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.2 8.2 0 1 1 .6 6"/></symbol>
+ <symbol id="pen" viewBox="0 0 24 24"><path d="m5 14-1 6 6-1L21 8l-5-5L5 14Zm8-8 5 5"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</svg>
+<header><div class="wrap bar">
+ <a class="brand" href="../index.html" aria-label="反例实验室首页"><svg width="42" height="36" viewBox="0 0 46 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M2 28 13 10l11 18h19L28 3 13 28h5"/><path d="m20 28 8-14 8 14"/></g><circle cx="13" cy="10" r="4.5" fill="var(--accent)" stroke="var(--paper)" stroke-width="1.5"/></svg>反例实验室<span>AI EVIDENCE LAB</span></a>
+ <nav><button type="button" id="showSources"><svg class="ic"><use href="#book"/></svg>研究资料</button>
+ <a id="template" class="outlined" href="../records/template.md" download="研究判断记录模板.md"><svg class="ic"><use href="#download"/></svg>下载模板</a></nav>
+</div></header>
+<main class="wrap" id="top">
+ <div class="intro">
+  <div class="intro-copy"><h1>少了一座峰，该补吗<span>？</span></h1><div class="subline"><p>工业点云重建 · 三次读数与两种峰形</p><a href="#review" class="jump"><svg class="ic" aria-hidden="true"><use href="#pen"/></svg>读作者批注</a></div></div>
+  <div class="by"><strong>杨凯迪（Cody）</strong><span>深圳市千帆共创科技有限公司 CTO</span><span>TEAM AGENT 项目负责人 · 千帆 GEO 产品负责人</span></div>
+ </div>
+ <div role="navigation" class="stages" aria-label="实验导航">
+  <a href="../industrial-rsi/index.html" data-task="0" aria-current="page"><b>01</b>工业 RSI</a>
+  <a href="../geo-rsi/index.html" data-task="1"><b>02</b>GEO-RSI</a>
+  <a href="../recommendation/index.html" data-task="2"><b>03</b>推荐判读</a>
+  <button id="showRecord"><svg class="ic"><use href="#notes"/></svg>判断记录 <span id="progress">0 / 3</span></button>
+ </div>
+ <noscript>
+  <style>#bench,#showSources,#showRecord,.jump,.copy-note,.back-bench,.footer{display:none!important}</style>
+  <p class="no-js">下方可直接阅读批注和对照表。启用 JavaScript 后可以作答和复算。</p>
+ </noscript>
+ <section id="bench" aria-label="当前实验">
+  <div id="figure"></div>
+  <div id="decision"></div>
+ </section>
+ <section id="proof" hidden aria-label="复核证据"></section>
+ <div class="footer"><span id="credit"></span><a id="sourceLink" target="_blank" rel="noopener noreferrer">查看研究原文 <svg class="ic"><use href="#out"/></svg></a></div>
+ <article id="review" aria-labelledby="note-title" tabindex="-1">
+<div class="note-intro">
+ <div class="note-id"><svg class="ic" aria-hidden="true"><use href="#pen"/></svg>研究判断批注 <span>01 / 03</span></div>
+ <h2 id="note-title">16 个待定样例，<br>我为什么只改判了一个？</h2>
+ <p class="note-author"><a href="https://iqfgc.com/about/cody/" target="_blank" rel="noopener noreferrer">杨凯迪（Cody） <svg class="ic" aria-hidden="true"><use href="#out"/></svg></a></p>
+ <p class="note-account">博客园 ClawbarWork <span>·</span> GitHub ykd0926</p>
+ <p class="note-credit"><strong>工业 RSI · 杨凯迪个人研究</strong>我负责工业点云重建的研究路线和算法评价。</p>
+ <div class="note-actions">
+  <a class="outlined save-note" href="../records/industrial-rsi.md" data-file="industrial-rsi" download="工业 RSI-杨凯迪研究批注.md"><svg class="ic" aria-hidden="true"><use href="#download"/></svg>下载批注</a>
+  <button type="button" class="copy-note" data-copy>复制引用</button>
+ </div>
+ <span class="copy-status" role="status"></span>
+ <div class="citation-fallback" hidden><label>本页引用<textarea readonly rows="5"></textarea></label></div>
+</div>
+<div class="note-body">
+ <div class="prompt"><span>练习者的判断 <b>虚构示例</b></span><blockquote>“左探针读到了 1.007694，<mark>说明左边有一座峰</mark>。深度图没画出来，应该补上。”</blockquote></div>
+ <h3>左探针测到的，真是峰高吗？</h3>
+ <p>我会把这句话从逗号处拆开。前半句记下了局部区域的读数，后半句却用它断定这里有一座峰。把曲面换成只有右峰的 A，左探针照样读到这个数。把小数位数加长也没用，两边第一项的精确值都是 264161/262144。</p>
+ <table class="evidence-grid"><caption>公开合成反例 · 读数显示六位小数，差值按精确分数计算</caption><thead><tr><th scope="col">测点</th><th scope="col">A 仅右峰</th><th scope="col">B 双峰</th><th scope="col">精确差值</th></tr></thead><tbody><tr><th scope="row">左探针</th><td>1.007694</td><td>1.007694</td><td>0</td></tr><tr><th scope="row">右探针</th><td>1.028984</td><td>1.028984</td><td>0</td></tr><tr><th scope="row">参考位置</th><td>1.000479</td><td>1.000479</td><td>0</td></tr></tbody></table>
+ <h3>另一组研究中，我怎样复核那 16 个待定样例</h3>
+ <p>对上面这组三次读数，我保留两种解释。另一次复核中，243 个合成样例有 16 个待定。我逐一核对后，15 个仍能找到另一种峰形，读数完全一样。余下那一个，起初我也只是没找到双峰。直到确认在允许的误差范围内，任何双峰都给不出那组三次读数，我才把它改判为仅右峰。</p>
+ <h3>什么证据会让我改判</h3>
+ <p>如果有人主张补回左峰，我会请他指出，哪一条观测能排除仅右峰。当前三项都做不到。如果能补测，我会先问一个问题。有没有一个测点，能让两种候选曲面的读数即使计入误差也不重叠？</p>
+ <aside><strong>复核范围</strong>此处可复算表中的一对合成曲面。另组 243 例只引用已公开的汇总，不能逐例复跑，也不能据此估算产线识别率。</aside>
+ <div class="footnotes"><a href="https://iqfgc.com/about/cody/research/rsi-three-readings/" target="_blank" rel="noopener noreferrer">单对曲面复算 <svg class="ic" aria-hidden="true"><use href="#out"/></svg></a><a href="https://iqfgc.com/about/cody/research/industrial-rsi/#i-work" target="_blank" rel="noopener noreferrer">16 个待定样例的复核 <svg class="ic" aria-hidden="true"><use href="#out"/></svg></a><a href="https://www.cnblogs.com/team-agent/p/24084033" target="_blank" rel="noopener noreferrer">博客园双案例原文 <svg class="ic" aria-hidden="true"><use href="#out"/></svg></a></div>
+</div>
+ </article>
+ <div class="endbar">
+  <a href="#top" class="back-bench">↑ 回到实验</a>
+  <a class="next-study" href="../geo-rsi/index.html" data-next-study>下一项 · GEO-RSI <svg class="ic"><use href="#arrow"/></svg></a>
+ </div>
+</main>
+<dialog id="drawer" aria-labelledby="dialogTitle">
+ <div class="dialog-top"><h2 id="dialogTitle">研究资料</h2><button aria-label="关闭" id="closeDialog"><svg class="ic"><use href="#close"/></svg></button></div>
+ <div id="contents"></div>
+</dialog>
+<script src="../assets/downloads.js"></script>
+<script src="../data/evidence.js"></script>
+<script src="../assets/mesh.js"></script>
+<script src="../assets/lab.js"></script>
+</body></html>

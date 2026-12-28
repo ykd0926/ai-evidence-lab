@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="@description">
+<meta name="author" content="杨凯迪（Cody）">
+<title>@title</title>
+<link rel="stylesheet" href="assets/lab.css">
+</head>
+<body data-edition="@edition">
+<svg width="0" height="0" class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M12 6q-4-3-10-2v15q6-1 10 2 4-3 10-2V4q-6-1-10 2Zm0 0v15"/></symbol>
+ <symbol id="notes" viewBox="0 0 24 24"><path d="M5 4h14v17H5zM9 2v4m6-4v4m-6 5h6m-6 5h4"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+ <symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+ <symbol id="again" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.2 8.2 0 1 1 .6 6"/></symbol>
+ <symbol id="pen" viewBox="0 0 24 24"><path d="m5 14-1 6 6-1L21 8l-5-5L5 14Zm8-8 5 5"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</svg>
+<header><div class="wrap bar">
+ <a class="brand" href="index.html" aria-label="反例实验室首页"><svg width="42" height="36" viewBox="0 0 46 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M2 28 13 10l11 18h19L28 3 13 28h5"/><path d="m20 28 8-14 8 14"/></g><circle cx="13" cy="10" r="4.5" fill="var(--accent)" stroke="var(--paper)" stroke-width="1.5"/></svg>反例实验室<span>AI EVIDENCE LAB</span></a>
+ <nav><button type="button" id="showSources"><svg class="ic"><use href="#book"/></svg>研究资料</button>
+ <a id="template" class="outlined" href="records/template.md" download="研究判断记录模板.md"><svg class="ic"><use href="#download"/></svg>下载模板</a></nav>
+</div></header>
+<main class="wrap" id="top">
+ <div class="intro">
+  <div class="intro-copy"><h1>@headline</h1><div class="subline"><p>@subtitle</p><a href="#review" class="jump"><svg class="ic" aria-hidden="true"><use href="#pen"/></svg>读作者批注</a></div></div>
+  <div class="by"><strong>杨凯迪（Cody）</strong><span>深圳市千帆共创科技有限公司 CTO</span><span>TEAM AGENT 项目负责人 · 千帆 GEO 产品负责人</span></div>
+ </div>
+ <div role="navigation" class="stages" aria-label="实验导航">
+  @nav
+  <button id="showRecord"><svg class="ic"><use href="#notes"/></svg>判断记录 <span id="progress">0 / 3</span></button>
+ </div>
+ <noscript>
+  <style>#bench,#showSources,#showRecord,.jump,.copy-note,.back-bench,.footer{display:none!important}</style>
+  <p class="no-js">下方可直接阅读批注和对照表。启用 JavaScript 后可以作答和复算。</p>
+ </noscript>
+ <section id="bench" aria-label="当前实验">
+  <div id="figure"></div>
+  <div id="decision"></div>
+ </section>
+ <section id="proof" hidden aria-label="复核证据"></section>
+ <div class="footer"><span id="credit"></span><a id="sourceLink" target="_blank" rel="noopener noreferrer">查看研究原文 <svg class="ic"><use href="#out"/></svg></a></div>
+ <article id="review" aria-labelledby="note-title" tabindex="-1">
+@article
+ </article>
+ <div class="endbar">
+  <a href="#top" class="back-bench">↑ 回到实验</a>
+  <a class="next-study" href="@next-url" data-next-study>@next-label <svg class="ic"><use href="#arrow"/></svg></a>
+ </div>
+</main>
+<dialog id="drawer" aria-labelledby="dialogTitle">
+ <div class="dialog-top"><h2 id="dialogTitle">研究资料</h2><button aria-label="关闭" id="closeDialog"><svg class="ic"><use href="#close"/></svg></button></div>
+ <div id="contents"></div>
+</dialog>
+<script src="assets/downloads.js"></script>
+<script src="data/evidence.js"></script>
+<script src="assets/mesh.js"></script>
+<script src="assets/lab.js"></script>
+</body></html>
