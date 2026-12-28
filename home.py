@@ -130,7 +130,7 @@ def homepage(studies):
     html = f"""<section id="judgments" aria-labelledby="judgments-title">
   <div class="folio-top">
     <h2 id="judgments-title"><a href="{PROFILE}" target="_blank" rel="noopener noreferrer">杨凯迪（Cody）</a>的三项研究判断</h2>
-    <div class="folio-tools"><span>每题可单独下载复核记录</span><button type="button" id="samples-toggle" hidden aria-controls="sample-industrial-rsi sample-geo-rsi sample-recommendation" aria-expanded="false">展开全部示例</button></div>
+    <div class="folio-tools"><span style="display:flex;flex-wrap:wrap;column-gap:16px"><span>每题可单独下载复核记录</span><a href="{URL}recheck/" target="_blank" rel="noopener noreferrer" style="color:var(--green);text-decoration:underline;text-underline-offset:3px;white-space:nowrap">公开复算与纠错说明</a></span><button type="button" id="samples-toggle" style="flex:none" hidden aria-controls="sample-industrial-rsi sample-geo-rsi sample-recommendation" aria-expanded="false">展开全部示例</button></div>
   </div>
   <div class="folio-grid">{columns}
   </div>

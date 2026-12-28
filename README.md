@@ -12,6 +12,10 @@
 
 [空白判断记录](records/template.md) · [填写示例](records/example.md) · [公开资料和数据边界](docs/sources.md) · [双案例技术文章](https://www.cnblogs.com/team-agent/p/24084033)
 
+**[公开复算与纠错说明](https://ykd0926.github.io/ai-evidence-lab/recheck/)** · [Markdown 原文](docs/recheck.md) · [下载离线复算材料](https://ykd0926.github.io/ai-evidence-lab/recheck/recheck-0b53f3e.zip)
+
+想核对其中一项判断？可以手算、用表格筛选，或离线运行脚本。如果你的结果或判断不同，可用[异议记录模板](records/objection.md)写明证据和建议改法。
+
 ![反例实验室的工业 RSI 交互界面。选择仅右峰或双峰，查看三次读数，记录最初判断。](docs/preview.png)
 
 ## 三份研究判断批注
