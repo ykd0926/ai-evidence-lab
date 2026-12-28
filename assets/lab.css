@@ -357,3 +357,28 @@ dialog::backdrop{background:#0d292680}
  .note-body h3{break-after:avoid}
  .prompt,.evidence-grid,.note-credit{break-inside:avoid}
 }
+
+/* Industrial RSI, including the static first view. */
+.study-line{font-size:14px;line-height:1.5;font-weight:670;letter-spacing:.045em;color:var(--green);margin-bottom:7px}
+body[data-edition="industrial-rsi"] .intro{align-items:center;padding-block:26px 21px;column-gap:22px}
+body[data-edition="industrial-rsi"] .intro h1{font-size:clamp(30px,3.25vw,47px);letter-spacing:-.045em;line-height:1.3;white-space:nowrap}
+.intro h1 .study-first{color:inherit}
+body[data-edition="industrial-rsi"] .subline p{font-size:16px;letter-spacing:0;line-height:1.7;margin-top:8px;text-wrap:pretty}
+body[data-edition="industrial-rsi"] .by{flex-shrink:0;align-self:flex-end}
+.note-body .study-result{margin:0 0 22px;font-size:17px;line-height:1.85;font-weight:550;color:var(--ink);text-wrap:pretty}
+@media(min-width:801px) and (max-width:940px){
+  .intro h1 .study-first{display:block}
+}
+@media(max-width:800px){
+  body[data-edition="industrial-rsi"] .intro{padding-block:19px 12px;align-items:flex-start}
+  body[data-edition="industrial-rsi"] .by{align-self:flex-start}
+  body[data-edition="industrial-rsi"] .subline p{font-size:14px;margin-top:7px}
+  .study-line{font-size:13px;margin-bottom:5px}
+  .note-body .study-result{font-size:15px}
+}
+@media(max-width:565px){
+  .intro h1 .study-first{display:block}
+  body[data-edition="industrial-rsi"] .intro h1{font-size:clamp(24px,7.6vw,36px)}
+  body[data-edition="industrial-rsi"] .subline{gap:0 8px}
+  body[data-edition="industrial-rsi"] .subline .jump{margin-top:4px}
+}

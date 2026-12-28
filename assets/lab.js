@@ -170,6 +170,29 @@
     return hit?hit.slug:'home';
   };
   let activeEdition=entry;
+  function setStudy(study) {
+    const canon=$('#study-canonical'), schema=$('#study-schema'), line=$('.study-line');
+    if(!study){
+      canon?.remove();schema?.remove();line?.remove();
+      return;
+    }
+    if(!canon){
+      const link=document.createElement('link');
+      link.id='study-canonical';link.rel='canonical';link.href=study.canonical;
+      document.head.append(link);
+    }
+    if(!schema){
+      const script=document.createElement('script');
+      script.type='application/ld+json';script.id='study-schema';
+      script.textContent=JSON.stringify(study.graph);
+      document.head.append(script);
+    }
+    if(!line){
+      const label=document.createElement('div');
+      label.className='study-line';label.textContent=study.eyebrow;
+      $('.intro-copy').prepend(label);
+    }
+  }
   function showEdition(slug) {
     const n=pages[index],home=slug==='home';
     activeEdition=slug;
@@ -179,7 +202,14 @@
     $('meta[name="description"]').content=home?homeSummary:n.summary;
     const punctuation=document.createElement('span');
     punctuation.textContent='？';
-    $('h1').replaceChildren(heading.slice(0,-1),punctuation);
+    const study=home?null:n.study;
+    setStudy(study);
+    if(study){
+      const at=heading.indexOf('，')+1;
+      const first=document.createElement('span');
+      first.className='study-first';first.textContent=heading.slice(0,at);
+      $('h1').replaceChildren(first,heading.slice(at,-1),punctuation);
+    }else $('h1').replaceChildren(heading.slice(0,-1),punctuation);
     $('.subline p').textContent=home?'两个可以亲手验证的研究反例':n.subtitle;
     $('.brand').href=fileMode?(portable?'#home':new URL('index.html',base).href):base.href;
     all('a[data-task]').forEach((link,i)=>{
@@ -192,6 +222,11 @@
     nextLink.href=portable?'#'+pages[next].slug:pageHref(next);
     nextLink.innerHTML='下一项 · '+tasks[next].name+' '+icon('arrow');
     $('#review').innerHTML=n.article;
+    if(study){
+      const lead=document.createElement('p');
+      lead.className='study-result';lead.textContent=study.lead;
+      $('#review .note-body').prepend(lead);
+    }
     if(!portable){
       $('#template').href=new URL('records/template.md',base).href;
       $('.save-note').href=new URL('records/'+n.slug+'.md',base).href;
