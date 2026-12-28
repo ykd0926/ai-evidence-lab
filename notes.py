@@ -119,10 +119,12 @@ def article(n, number, lead=''):
     companion = ""
     if slug == "industrial-rsi":
         sheet = "https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/acceptance/"
+        post = "https://www.cnblogs.com/team-agent/p/24102829"
+        post_label = "配套技术文章 · 点云补全怎么验收？两份结果都对上了读数，我能签哪一项？"
         companion = f"""
  <aside aria-label="点云补全验收练习">
   <strong>配套练习 · 工业 RSI 个人研究</strong>
-  <div class="footnotes">{link("填写点云补全验收单", sheet)}</div>
+  <div class="footnotes">{link("填写点云补全验收单", sheet)}{link(post_label, post)}</div>
   <p>先核对三次读数，再揭开两张合成曲面。分别记录你对左峰和自动补峰的判断，下载包含初判、复核证据和改判条件的验收记录。仅供合成案例练习。</p>
  </aside>"""
     if "companion" in n:

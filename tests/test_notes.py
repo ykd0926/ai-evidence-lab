@@ -23,6 +23,18 @@ class NotesTests(unittest.TestCase):
                 self.assertIn(n[key],rendered)
                 self.assertIn(n[key],md)
 
+    def test_industrial_companion_next_to_worksheet(self):
+        sheet = "https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/acceptance/"
+        post = "https://www.cnblogs.com/team-agent/p/24102829"
+        for i, note in enumerate(NOTES):
+            self.assertEqual(page(i).count(post), int(note["slug"] == "industrial-rsi"))
+            self.assertNotIn(post, markdown(note))
+        for html in (page(), page(0)):
+            links = html.split('href="' + sheet + '"', 1)[1].split("</div>", 1)[0]
+            self.assertIn('href="' + post + '"', links)
+            self.assertIn("配套技术文章", links)
+        self.assertEqual(downloads().count(post), 1)
+
     def test_recommendation_companion(self):
         url = "https://www.cnblogs.com/team-agent/p/24102468"
         for i, note in enumerate(NOTES):
