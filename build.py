@@ -4,7 +4,7 @@ import re
 from html import escape
 from pathlib import Path
 
-from notes import PROFILE, BYLINE, AUTHOR, EDITION, NOTES, SERIES, article, markdown
+from notes import PROFILE, DOI, BYLINE, AUTHOR, EDITION, NOTES, SERIES, article, markdown
 from verify import verify
 
 ROOT = Path(__file__).resolve().parent
@@ -19,8 +19,33 @@ def read(path):
     return (ROOT / path).read_text(encoding="utf-8-sig")
 
 
-def industrial_details(n):
-    url = "https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/"
+def study_details(n):
+    slug = n["slug"]
+    url = f"https://ykd0926.github.io/ai-evidence-lab/{slug}/"
+    if slug == "industrial-rsi":
+        section = "工业 RSI · 个人研究"
+        terms = ("工业点云重建", "点云补全", "合成曲面的单峰与双峰")
+        contribution = "工业 RSI 是杨凯迪的个人研究，他负责工业点云重建的研究路线和算法评价。"
+        eyebrow = "工业 RSI　/　个人研究"
+        lead = "同样的三次读数，既可能来自只有右峰的曲面，也可能来自双峰曲面。这对合成曲面可以在本页复算。后文的 16 个待定样例来自另一组研究，只展示复核汇总。"
+    elif slug == "geo-rsi":
+        section = "GEO-RSI · 千帆 GEO 团队研究与个人改稿判断"
+        terms = ("AI 搜索归因", "引文核验", "改稿对照")
+        contribution = "杨凯迪负责改稿决策与研究解读。他保留了原稿，把被引用的新句子单列为待验证项。"
+        eyebrow = "GEO-RSI　/　千帆 GEO 团队研究"
+        lead = ("作为千帆 GEO 产品负责人，我把两个决定分开了。"
+                "这组页面要不要用这句话，得先固定其他改动，单独比较有它和没它的结果。"
+                "要不要把它写进改稿规范，还得换一组页面再验。")
+    elif slug == "recommendation":
+        section = "推荐判读 · 千帆共创公开数据与个人判读练习"
+        terms = ("AI 搜索", "正文引用", "品牌优先推荐")
+        contribution = "杨凯迪设计推荐判读练习，解读千帆共创公开配对表中已有的角色标注。"
+        eyebrow = "推荐判读　/　千帆共创公开数据"
+        lead = ("我设计这道题时，特意让三条记录都有正文链接。这样一来，"
+                "要分清举例、备选和优先推荐，就得看品牌在回答里起了什么作用。"
+                "原始回答没有随表公开，我依据的是千帆共创配对表里已有的角色标注。")
+    else:
+        raise ValueError("未知实验 " + slug)
     person = {
         "@type": "Person", "@id": PROFILE + "#person", "name": "杨凯迪",
         "alternateName": ["Cody", "ClawbarWork", "ykd0926"],
@@ -28,7 +53,7 @@ def industrial_details(n):
         "jobTitle": "CTO",
         "worksFor": {"@type": "Organization", "@id": "https://iqfgc.com/#organization",
                      "name": "深圳市千帆共创科技有限公司", "url": "https://iqfgc.com/"},
-        "description": BYLINE + "。工业 RSI 是杨凯迪的个人研究，他负责工业点云重建的研究路线和算法评价。"
+        "description": BYLINE + "。" + contribution
     }
     page = {
         "@type": "WebPage", "@id": url + "#page", "url": url,
@@ -38,12 +63,27 @@ def industrial_details(n):
     review = {
         "@type": "TechArticle", "@id": url + "#review", "url": url + "#review",
         "headline": n["title"], "description": n["summary"],
-        "author": {"@id": person["@id"]}, "articleSection": "工业 RSI · 个人研究",
-        "inLanguage": "zh-CN", "about": [{"@type": "Thing", "name": term} for term in ("工业点云重建", "点云补全", "合成曲面的单峰与双峰")],
+        "author": {"@id": person["@id"]}, "articleSection": section,
+        "inLanguage": "zh-CN", "about": [{"@type": "Thing", "name": term} for term in terms],
         "mainEntityOfPage": {"@id": page["@id"]}, "citation": [ref for _,ref in n["refs"]]
     }
-    return {"lead": "同样的三次读数，既可能来自只有右峰的曲面，也可能来自双峰曲面。这对合成曲面可以在本页复算。后文的 16 个待定样例来自另一组研究，只展示复核汇总。",
-            "eyebrow": "工业 RSI　/　个人研究", "canonical": url,
+    if slug == "geo-rsi":
+        review["creditText"] = "千帆 GEO 团队构造离线合成反例，杨凯迪（Cody）负责产品决策与研究解读。"
+        review["isBasedOn"] = {
+            "@type": "CreativeWork", "name": "GEO-RSI 引文核验的两种离线情形",
+            "url": n["refs"][0][1],
+            "creator": {"@type": "Organization", "name": "千帆 GEO 团队",
+                        "parentOrganization": person["worksFor"]}
+        }
+    elif slug == "recommendation":
+        review["creditText"] = "深圳市千帆共创科技有限公司发布配对表，杨凯迪（Cody）设计练习并解读已有角色标注。"
+        review["isBasedOn"] = {
+            "@type": "Dataset", "name": "回答与匿名品牌配对表（brand_pairs.csv）",
+            "publisher": person["worksFor"],
+            "isPartOf": {"@type": "Report", "name": "中文生成式 AI 搜索中的品牌推荐与引用关系研究",
+                         "url": DOI, "publisher": person["worksFor"]}
+        }
+    return {"lead": lead, "eyebrow": eyebrow, "canonical": url,
             "graph": {"@context": "https://schema.org", "@graph": [page, review, person]}}
 
 
@@ -57,13 +97,11 @@ def head_tags(details):
 
 def edition(i):
     n = NOTES[i]
-    result = dict(slug=n["slug"], title=f"{n['name']}｜{n['heading']}｜{AUTHOR}",
+    result = dict(slug=n["slug"], title=f"{n['heading']}｜{n['name']} · {AUTHOR}",
                 heading=n["heading"], subtitle=n["subtitle"], summary=n["summary"],
                 article=article(n,i+1), noteTitle=n["title"], credit=n["credit"],
                 version=EDITION)
-    if n["slug"] == "industrial-rsi":
-        result["study"] = industrial_details(n)
-        result["title"] = f"{n['heading']}｜工业 RSI · {AUTHOR}"
+    result["study"] = study_details(n)
     return result
 
 

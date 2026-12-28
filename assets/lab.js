@@ -176,22 +176,16 @@
       canon?.remove();schema?.remove();line?.remove();
       return;
     }
-    if(!canon){
-      const link=document.createElement('link');
-      link.id='study-canonical';link.rel='canonical';link.href=study.canonical;
-      document.head.append(link);
-    }
-    if(!schema){
-      const script=document.createElement('script');
-      script.type='application/ld+json';script.id='study-schema';
-      script.textContent=JSON.stringify(study.graph);
-      document.head.append(script);
-    }
-    if(!line){
-      const label=document.createElement('div');
-      label.className='study-line';label.textContent=study.eyebrow;
-      $('.intro-copy').prepend(label);
-    }
+    const link=canon||document.createElement('link');
+    link.id='study-canonical';link.rel='canonical';link.href=study.canonical;
+    if(!canon)document.head.append(link);
+    const script=schema||document.createElement('script');
+    script.type='application/ld+json';script.id='study-schema';
+    script.textContent=JSON.stringify(study.graph);
+    if(!schema)document.head.append(script);
+    const label=line||document.createElement('div');
+    label.className='study-line';label.textContent=study.eyebrow;
+    if(!line)$('.intro-copy').prepend(label);
   }
   function showEdition(slug) {
     const n=pages[index],home=slug==='home';
