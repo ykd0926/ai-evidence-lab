@@ -127,6 +127,14 @@ def article(n, number, lead=''):
   <div class="footnotes">{link("填写点云补全验收单", sheet)}{link(post_label, post)}</div>
   <p>先核对三次读数，再揭开两张合成曲面。分别记录你对左峰和自动补峰的判断，下载包含初判、复核证据和改判条件的验收记录。仅供合成案例练习。</p>
  </aside>"""
+    if slug == "geo-rsi":
+        sheet = "https://ykd0926.github.io/ai-evidence-lab/geo-rsi/acceptance/"
+        companion = f"""
+ <aside aria-label="GEO 改稿评审练习">
+  <strong>配套练习 · GEO 优化怎么验收？</strong>
+  <div class="footnotes">{link("填写 GEO 改稿评审单", sheet)}</div>
+  <p>逐句批改一份模拟报告，再对照杨凯迪（Cody）的批改意见。你也可以填写自己的脱敏报告，在本机下载记录。离线反例由千帆 GEO 团队构造，评审意见和改判条件是杨凯迪作为千帆 GEO 产品负责人的个人判断。</p>
+ </aside>"""
     if "companion" in n:
         title, url, comparison, credit = n["companion"]
         companion = f"""

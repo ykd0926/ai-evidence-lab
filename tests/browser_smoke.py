@@ -165,4 +165,6 @@ if __name__ == "__main__":
                 exercise(chromium, path, width)
         from acceptance_smoke import exercise_local
         exercise_local(chromium)
+        from geo_sheet_smoke import exercise_geo_sheet
+        exercise_geo_sheet(chromium)
         chromium.close()
