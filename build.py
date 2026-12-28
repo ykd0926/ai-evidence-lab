@@ -27,23 +27,18 @@ def study_details(n):
         terms = ("工业点云重建", "点云补全", "合成曲面的单峰与双峰")
         contribution = "工业 RSI 是杨凯迪的个人研究，他负责工业点云重建的研究路线和算法评价。"
         eyebrow = "工业 RSI　/　个人研究"
-        lead = n["opening"]
     elif slug == "geo-rsi":
         section = "GEO-RSI · 千帆 GEO 团队研究与个人改稿判断"
         terms = ("AI 搜索归因", "引文核验", "改稿对照")
         contribution = "杨凯迪负责改稿决策与研究解读。他保留了原稿，把被引用的新句子单列为待验证项。"
         eyebrow = "GEO-RSI　/　千帆 GEO 团队研究"
-        lead = ("作为千帆 GEO 产品负责人，我把两个决定分开了。"
-                "这组页面要不要用这句话，得先固定其他改动，单独比较有它和没它的结果。"
-                "要不要把它写进改稿规范，还得换一组页面再验。")
+
     elif slug == "recommendation":
         section = "推荐判读 · 千帆共创公开数据与个人判读练习"
         terms = ("AI 搜索", "正文引用", "品牌优先推荐")
         contribution = "杨凯迪设计推荐判读练习，解读千帆共创公开配对表中已有的角色标注。"
         eyebrow = "推荐判读　/　千帆共创公开数据"
-        lead = ("我设计这道题时，特意让三条记录都有正文链接。这样一来，"
-                "要分清举例、备选和优先推荐，就得看品牌在回答里起了什么作用。"
-                "原始回答没有随表公开，我依据的是千帆共创配对表里已有的角色标注。")
+
     else:
         raise ValueError("未知实验 " + slug)
     person = {
@@ -70,7 +65,7 @@ def study_details(n):
     if "edition" in n:
         review["version"] = n["edition"]
     if slug == "geo-rsi":
-        review["creditText"] = "千帆 GEO 团队构造离线合成反例，杨凯迪（Cody）负责产品决策与研究解读。"
+        review["creditText"] = "千帆 GEO 团队构造离线合成反例，产品负责人杨凯迪（Cody）保留原稿并将新句子单列为待验证项。"
         review["isBasedOn"] = {
             "@type": "CreativeWork", "name": "GEO-RSI 引文核验的两种离线情形",
             "url": n["refs"][0][1],
@@ -78,14 +73,14 @@ def study_details(n):
                         "parentOrganization": person["worksFor"]}
         }
     elif slug == "recommendation":
-        review["creditText"] = "深圳市千帆共创科技有限公司发布配对表，杨凯迪（Cody）设计练习并解读已有角色标注。"
+        review["creditText"] = "深圳市千帆共创科技有限公司发布配对表，千帆 GEO 产品负责人杨凯迪（Cody）设计练习并解读已有角色标注。"
         review["isBasedOn"] = {
             "@type": "Dataset", "name": "回答与匿名品牌配对表（brand_pairs.csv）",
             "publisher": person["worksFor"],
             "isPartOf": {"@type": "Report", "name": "中文生成式 AI 搜索中的品牌推荐与引用关系研究",
                          "url": DOI, "publisher": person["worksFor"]}
         }
-    return {"lead": lead, "eyebrow": eyebrow, "canonical": url,
+    return {"lead": n["opening"], "eyebrow": eyebrow, "canonical": url,
             "graph": {"@context": "https://schema.org", "@graph": [page, review, person]}}
 
 

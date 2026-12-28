@@ -462,3 +462,21 @@ body:not([data-edition="home"]) .by{flex-shrink:0;align-self:flex-end}
  #single-review .case-fields select{font-size:14px}
 }
 
+/* Compact public evidence in the two GEO review forms. */
+#single-review .single-table{margin:12px 0;font-size:14px}
+#single-review .single-table :is(td,th){padding:9px 4px}
+#single-review .single-table small{display:block;font:12px/1.5 var(--mono)}
+#single-review .single-table tbody th{font-weight:700}
+#single-review .single-table .no{color:#834229}
+#single-review .single-table .yes{font-weight:700}
+#single-review .case-evidence>small{display:block;line-height:1.75}
+#single-review .case-evidence>strong{display:block;overflow-wrap:anywhere}
+#proof>#single-review:last-child{padding-bottom:0;margin-bottom:0;border-bottom:0}
+#single-review #single-verdict{text-overflow:ellipsis}
+@media(max-width:900px){
+  #single-review .single-table{font-size:13px}
+}
+@media(max-width:380px){
+  #single-review .single-table{font-size:12px}
+  #single-review .single-table :is(td,th){padding-inline:2px}
+}

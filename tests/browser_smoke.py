@@ -90,6 +90,14 @@ def exercise(browser, path, width):
     press("[data-view=before]")
     assert find("#future .yes").count() == 0
     press("[data-view=after]")
+    press("#toSingle")
+    find("#single-verdict").select_option(value="2")
+    find("#single-condition").fill("另组独立页面也支持时再推广。")
+    geo = download("#single-export")
+    assert all(k in geo for k in ("杨凯迪（Cody）", "千帆 GEO 产品负责人", "团队", "原始判断",
+        "保留原稿", "另组独立页面也支持", "未通过、通过、通过、未通过",
+        "data/evidence.js", "第 2 版", "改判条件"))
+    assert not any(k in geo for k in ("P07", "左峰", "依据甲", "file://", "127.0.0.1"))
     check_layout()
 
     press('[data-task="0"]')
@@ -106,13 +114,27 @@ def exercise(browser, path, width):
         assert find("#table-list tbody tr").count() == count
         check_layout()
     download("#proof [data-file=csv]", "data/brand_pairs.csv")
+    press("#toSingle")
+    assert not find("#single-condition").input_value()
+    find("#single-verdict").select_option(value="1")
+    find("#single-condition").fill("看到同一回答的标注更正时再改判。")
+    rec = download("#single-export")
+    assert all(k in rec for k in ("杨凯迪（Cody）", "千帆 GEO 产品负责人", "2-D-U1",
+        "1-D-U3", "P07", "P08", "P02", "多算 5 条", "漏掉 4 条", "brand_pairs.csv",
+        "标注更正时再改判", "10.5281/zenodo.25471936"))
+    assert not any(k in rec for k in ("另组独立页面也支持", "依据甲", "左峰", "file://", "127.0.0.1"))
     press("#next")
     download("#contents [data-file=example]", "records/example.md")
     find('select[data-entry="0"]').select_option(label="修正判断")
     find('[data-entry="0"][data-field=note]').fill("依据乙")
     report = download("#export")
     assert all(item in report for item in ["依据甲", "依据乙", "修正判断", "P08"])
-    press("#closeDialog")
+    assert "标注更正时再改判" in report and "另组独立页面也支持" in report
+    press('[data-edit-single="1"]')
+    assert find("#single-condition").input_value() == "另组独立页面也支持时再推广。"
+    press('[data-task="2"]')
+    assert find("#single-verdict").input_value() == "1"
+    page.once("dialog", lambda dialog: dialog.accept())
     press("#redo")
     assert find("#progress").inner_text() == "2 / 3"
     page.reload()

@@ -35,7 +35,10 @@ NOTES = [
               ("16 个待定样例的复核", PROFILE+"research/industrial-rsi/#i-work")],
     ),
     dict(
-        slug="geo-rsi", name="GEO-RSI",
+        slug="geo-rsi", name="GEO-RSI", edition="研究判断批注 · 第 2 版",
+        opening=("千帆 GEO 产品负责人杨凯迪（Cody）决定保留原稿，把被 AI 引用的新句子单独列为待验证项。"
+                 "当时三页一起改过，缺少只拿掉这句话的对照。"
+                 "千帆 GEO 团队构造了两种离线情形。前四组核验结果相同，换一组页面加上同一句话，只有一种情形通过。"),
         heading="AI 引用了新句子，能证明改稿有效吗？",
         subtitle="三页同时改过。我保留了原稿，把新句子单独列为待验证项。",
         title="新句子被引用了，我为什么还要保留原稿？",
@@ -56,7 +59,10 @@ NOTES = [
               ("引用与推荐的区别", PROFILE+"research/geo-rsi/#evidence-table")],
     ),
     dict(
-        slug="recommendation", name="推荐判读",
+        slug="recommendation", name="推荐判读", edition="研究判断批注 · 第 2 版",
+        opening=("千帆 GEO 产品负责人杨凯迪（Cody）从千帆共创公开的配对表中选了三条都有正文链接的记录，设计了这道判读题。"
+                 "他让读者先看品牌在回答里扮演的角色，再看链接。"
+                 "本题沿用机构公开的角色标注，杨凯迪负责练习设计和解读。"),
         heading="AI 在正文里附了链接，就算优先推荐吗？",
         subtitle="我从 21 条记录里选了 3 条设计这道题。三条都带链接，品牌的角色却不同。",
         title="同样有链接，为什么 P07 只算举例？",
