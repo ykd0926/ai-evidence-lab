@@ -81,6 +81,12 @@ NOTES = [
         change="如果要把这一答的 P07 改列为优先推荐，我需要看到同一回答对 P07 的明确优先建议，或可追溯的标注更正。另一个回答多给它一个链接，不能改写这一答里的角色。",
         limit="机构报告收录 36 份回答。配对表取自其中 7 份，涉及 10 个匿名品牌，共 21 条记录。原始回答未随表公开，只能核对已有标注和计数，不能据此估计平台整体推荐率。",
         refs=[("机构报告及附件", DOI),("公开配对表与交叉计数", PROFILE+"research/geo-rsi/#evidence-table")],
+        companion=(
+            "AI 引用算推荐吗？两份名单各有 7 个品牌，为什么只对上 4 个？",
+            "https://www.cnblogs.com/team-agent/p/24102468",
+            "本页按记录统计，有 6 条既带正文链接又获优先推荐。文中把两份名单分别按品牌去重，各有 7 个品牌，其中 4 个重合。",
+            "配对表和角色标注由深圳市千帆共创科技有限公司发布。杨凯迪（Cody）在文中复算了两份名单，并给出个人解读。",
+        ),
     ),
 ]
 
@@ -110,6 +116,16 @@ def article(n, number, lead=''):
     cells = "".join('<tr><th scope="row">'+esc(row[0])+'</th>'+''.join('<td>'+esc(v)+'</td>' for v in row[1:])+'</tr>' for row in rows)
     refs = "".join(link(*item) for item in n["refs"] + [("博客园双案例原文",BLOG)])
     slug = n["slug"]
+    companion = ""
+    if "companion" in n:
+        title, url, comparison, credit = n["companion"]
+        companion = f"""
+ <aside aria-label="配套技术文章">
+  <strong>配套技术文章 · 博客园</strong>
+  <div class="footnotes">{link(title, url)}</div>
+  <p>{esc(comparison)}</p>
+  <p>{esc(credit)}</p>
+ </aside>"""
     return f"""<div class="note-intro">
  <div class="note-id"><svg class="ic" aria-hidden="true"><use href="#pen"/></svg>研究判断批注 <span>0{number} / 03</span></div>
  <h2 id="note-title">{n['title'].replace("，", "，<br>")}</h2>
@@ -133,6 +149,6 @@ def article(n, number, lead=''):
  <h3>什么证据会让我改判</h3>
  <p>{n['change']}</p>
  <aside><strong>复核范围</strong>{n['limit']}</aside>
- <div class="footnotes">{refs}</div>
+ <div class="footnotes">{refs}</div>{companion}
 </div>"""
 

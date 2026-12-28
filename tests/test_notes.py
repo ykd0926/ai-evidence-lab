@@ -23,6 +23,14 @@ class NotesTests(unittest.TestCase):
                 self.assertIn(n[key],rendered)
                 self.assertIn(n[key],md)
 
+    def test_recommendation_companion(self):
+        url = "https://www.cnblogs.com/team-agent/p/24102468"
+        for i, note in enumerate(NOTES):
+            expected = int(note["slug"] == "recommendation")
+            self.assertEqual(page(i).count(url), expected)
+            self.assertNotIn(url, markdown(note))
+        self.assertEqual(downloads().count(url), 1)
+
     def test_three_readings(self):
         t=NOTES[0]["table"]
         d=load_data()["industrial"]
