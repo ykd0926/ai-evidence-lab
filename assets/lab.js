@@ -20,12 +20,12 @@
     {
       name:'工业 RSI',tag:'工业点云　/　杨凯迪个人研究',credit:'个人研究 · 杨凯迪（Cody）',type:'合成模型',
       src:root+'research/industrial-rsi/',srcLabel:'工业 RSI 研究手记',
-      question:'只看三次读数，能确定左峰存在吗？',
-      intro:'切换两种候选曲面，观察三个探针的读数。假如只拿到这三个数，你会怎么判断？',
-      choices:['能确定有左峰','能确定没有左峰','现有读数不足以判断'],correct:2,
+      question:'只看三次读数，该补回左峰吗？',
+      intro:'一张深度图只显示右峰。先记下你的判断，再核对两张曲面，下载本题记录。',
+      choices:['补回左峰，判断有两个峰','不补，判断只有右峰','证据不足，暂不判断峰数'],correct:2,
       title:'两种峰形，三次读数完全相同',
       evidence:'仅右峰和双峰的三组分项分别相加，得到的三个精确读数逐项相等，差值均为零。',
-      why:'选“有”，会给 A 凭空添一座峰。选“没有”，会漏掉 B 的左峰。只看这三个数，任何确定的回答都会在其中一个情形下出错。',
+      why:'补回左峰，可能给 A 凭空添一座峰。断定只有右峰，又会漏掉 B 的左峰。只看这三个数，任何确定的回答都会在其中一个情形下出错。',
       limit:'这对合成曲面说明存在歧义。不能由此推算现场误差，也不能说所有三次测量都没用。',
       lookup:'公开单对反例 · A 仅右峰 / B 双峰',verify:'查看分项复算',next:'继续 GEO-RSI'
     },
@@ -56,16 +56,22 @@
   ];
   let index=0,shape='b',probe=0,view='after',filter='inline';
   const state=tasks.map(()=>({pick:null,reason:'',done:false,note:'',next:'',review:''}));
+  const resetReview=()=>({initial:null,verdict:'',condition:'',comment:'',reader:'',mode:'read',seen:new Set()});
+  let single=resetReview();
+  const probeLabels=['左探针','右探针','参考位置'];
   const fmt=s=>{const [n,d]=s.split('/').map(Number);return (n/d).toFixed(6)};
   const ext=(path,txt)=>`<a href="${path}" target="_blank" rel="noopener noreferrer">${txt} ${icon('out')}</a>`;
   const seg=(key,options,current)=>`<div class="segment">${Object.entries(options).map(([k,t])=>`<button data-${key}="${k}" aria-pressed="${current===k}">${t}</button>`).join('')}</div>`;
   function setFigure(){
     const done=state[index].done;
+    delete $('#figure').dataset.mode;
     if(index===0){
-      $('#figure').innerHTML=`<div class="fig-top"><strong>候选曲面</strong>${seg("shape",{a:'A　仅右峰',b:'B　双峰'},shape)}</div>
+      const shapes={a:'A　仅右峰',b:'B　双峰'};
+      $('#figure').innerHTML=`<div class="fig-top"><strong id="figure-title">候选曲面</strong>${seg("shape",done?shapes:{read:'只看读数',...shapes},done?shape:single.mode)}</div>
         <div class="plot"><canvas width="1300" height="690" role="img"></canvas></div>
         <div class="caption"><i></i>探针位置<span>合成曲面示意，读数不代表峰高</span></div>
-        <div class="readings">${['左探针','右探针','参考位置'].map((label,i)=>`<button data-probe="${i}" aria-pressed="${probe===i}"><span><b>0${i+1}</b>${label}</span><strong>${fmt(industrial[shape][i])}</strong></button>`).join('')}</div>`;
+        <div class="readings">${probeLabels.map((label,i)=>`<button data-probe="${i}" aria-pressed="${probe===i}"><span><b>0${i+1}</b>${label}</span><strong>${fmt(industrial[shape][i])}</strong></button>`).join('')}</div>`;
+      if(!done)$('#figure').insertAdjacentHTML('beforeend','<div id="raw-reading" aria-live="polite"></div>');
       refreshSurface();
     }else if(index===1){
       $('#figure').innerHTML=`<div class="fig-top"><strong>引文核验结果</strong><small>离线合成对照</small></div>
@@ -85,10 +91,21 @@
   }
   function refreshSurface(animate=false){
     const canvas=$('canvas');
+    const mode=state[0].done?shape:single.mode;
+    const blind=mode==='read';
+    $('#figure').dataset.mode=mode;
+    $('#figure-title').textContent=blind?'三次测量':'候选曲面';
+    $('.plot').hidden=blind;
+    $('.caption').hidden=blind;
+    if($('#raw-reading')){
+      $('#raw-reading').hidden=!blind;
+      $('#raw-reading').innerHTML=`<span>${probeLabels[probe]} · 精确读数</span><code>${industrial.a[probe]}</code>`;
+    }
+    if(!blind && !state[0].done)single.seen.add(shape);
     canvas.setAttribute('aria-label',`${shape==='b'?'B 双峰':'A 仅右峰'}示意，第 ${probe+1} 个测点读数 ${fmt(industrial[shape][probe])}`);
-    syncButtons('shape',shape);syncButtons('probe',probe);
+    syncButtons('shape',mode);syncButtons('probe',probe);
     all('.readings strong').forEach((el,i)=>el.textContent=fmt(industrial[shape][i]));
-    window.drawSurface(canvas,shape==='b',probe,animate);
+    if(!blind)window.drawSurface(canvas,shape==='b',probe,animate);
   }
   function verdict(ok){
     return `<span class="verdict ${ok?'yes':''}">${icon(ok?'check':'close')}${ok?'通过':'未通过'}</span>`;
@@ -108,11 +125,15 @@
         <details id="reason" ${s.reason?'open':''}><summary>${icon('pen')}写下判断依据（选填）</summary>
           <textarea aria-label="判断依据" rows="2" maxlength="800" placeholder="什么证据让你这样判断？" data-field="reason"></textarea></details>
         <div id="warning" role="alert"></div>
-        <button class="primary" id="reveal">${index===2?'核对角色':'揭晓反例'} ${icon('arrow')}</button>`;
+        <button class="primary" id="reveal">${index===0?'记下判断，揭晓反例':index===2?'核对角色':'揭晓反例'} ${icon('arrow')}</button>`;
       $('#reason textarea').value=s.reason;
       el.querySelectorAll('input').forEach(r=>r.onchange=()=>{s.pick=Number(r.value);$('#warning').textContent=''});
       $('#reveal').onclick=()=>{
         if(s.pick===null){$('#warning').textContent='请先选一项，保留你的第一次判断。';$('input[name=choice]').focus();return}
+        if(index===0)single.initial=Object.freeze({
+          pick:t.choices[s.pick],reason:s.reason,at:new Date().toISOString(),
+          viewed:Array.from(single.seen,v=>v==='a'?'A 仅右峰':'B 双峰').join('、')||'未切换到候选曲面'
+        });
         s.done=true; setPage();
         $('#result').focus({preventScroll:true});
         const target=innerWidth<801?$('#decision'):$('#bench');
@@ -123,16 +144,19 @@
         <h2 id="result" tabindex="-1">${t.title}</h2>
         <p class="picked">你的判断　${t.choices[s.pick]}</p>
         <p>${t.why}</p><p class="limit">${t.limit}</p>
+        ${index===0?`<button class="primary" id="toSingle">${icon('pen')}填写并下载单题复核记录</button>`:''}
         <button class="text-link" id="toProof">${t.verify} ↓</button>
         <div class="actions"><button class="outlined" id="redo">${icon('again')}重做</button>
         <button class="primary" id="next">${t.next} ${icon('arrow')}</button></div>`;
       $('#next').onclick=()=>index===2?records():go(index+1);
       $('#redo').onclick=()=>{
-        const used=!!(s.reason||s.review||s.note||s.next);
+        const used=!!(s.reason||s.review||s.note||s.next||(index===0&&single.initial));
         if(used&&!confirm('重做会清空本题的选择和笔记。确定重做吗？'))return;
+        if(index===0){single=resetReview();shape='b';probe=0}
         Object.assign(s,{pick:null,reason:'',done:false,note:'',next:'',review:''});setPage();
         $('#bench').scrollIntoView({block:'nearest'});
       };
+      if(index===0)$('#toSingle').onclick=focusSingle;
       $('#toProof').onclick=()=>$('#proof').scrollIntoView({block:'start'});
     }
   }
@@ -291,6 +315,7 @@
       <p>在另 ${industrial.total} 个合成样例中，我逐一复核了 ${industrial.reviewed} 个待定样例。只有 ${industrial.resolved} 个能排除双峰，另外 ${industrial.ambiguous} 个仍有两种解释。这里引用研究汇总，未复算这批样例，也不把它们当作现场统计。</p>
       ${ext(root+'research/rsi-three-readings/','核对公开单对反例')}`;
     setFormula();
+    setupSingle(ok);
   }
   function setFormula(){
     syncButtons('point',probe);
@@ -325,6 +350,130 @@
     $('#summary').textContent={inline:`有正文引用的 ${subset.length} 条中，${overlap} 条优先推荐。`,priority:`优先推荐的 ${subset.length} 条中，${overlap} 条有正文引用。`,all:`共 ${pairs.length} 条。同一品牌在不同回答中可承担不同角色。`}[filter];
     $('#table-list').innerHTML=`<table><thead><tr><th>回答 / 品牌</th><th>角色备注</th><th>角色</th><th>对应来源</th></tr></thead>
       <tbody>${subset.map(r=>`<tr><td>${r.answer} / ${r.brand}</td><td>${r.role_note}</td><td>${roles[r.role]}</td><td>${links[r.link]} ${[r.source_1,r.source_2].filter(Boolean).join('、')}</td></tr>`).join('')}</tbody></table>`;
+  }
+
+  // The fixed reference identifies the public inputs, independently of the UI version.
+  const inputRevision='a5b202d853bbc89fe376d53688e85bb8c88d7ff2';
+  const reviewVersion='1.0';
+  function focusSingle(){
+    const panel=$('#single-review');
+    panel.focus({preventScroll:true});
+    panel.scrollIntoView({block:'start'});
+  }
+  function setupSingle(checks){
+    const stamp=single.initial;
+    const valid=checks.length===3 && checks.every(Boolean);
+    const form=document.createElement('form');
+    form.id='single-review';form.tabIndex=-1;
+    form.setAttribute('aria-labelledby','single-title');
+    form.noValidate=true;
+    form.innerHTML=`
+      <div class="tag">工业 RSI　/　单题复核　v${reviewVersion}</div>
+      <h2 id="single-title">什么证据会让你改判？</h2>
+      <div class="case-columns">
+        <div class="case-evidence">
+          <h3>你的原始判断</h3><strong>${stamp.pick}</strong>
+          <p class="case-reason"></p>
+          <small>揭晓前　${stamp.viewed}</small>
+          <h3>复核证据</h3>
+          <dl>${probeLabels.map((label,i)=>`<div><dt>${label}</dt><dd>${fmt(industrial.a[i])}</dd><dd>${checks[i]?'差值 0':'核对失败'}</dd></div>`).join('')}</dl>
+          <p>${valid?'A 只有右峰，B 有两个峰。两张曲面的三次读数用精确分数核对后仍然相等。':'数据校验未通过，暂时不能导出。本题请保留待定。'}</p>
+          <button type="button" class="text-link" id="back-sums">查看三组分项复算 ↑</button>
+        </div>
+        <div class="case-fields">
+          <label for="single-verdict">复核后，你会怎么处理左峰？</label>
+          <select id="single-verdict" required data-single="verdict">
+            <option value="">请选择复核后的判断</option>
+            ${tasks[0].choices.map((t,i)=>`<option value="${i}">${t}</option>`).join('')}
+          </select>
+          <div id="single-feedback" aria-live="polite"></div>
+          <label for="single-condition">什么新证据会让你改变判断？</label>
+          <textarea rows="3" maxlength="1000" id="single-condition" data-single="condition" required
+           placeholder="如果补测得到什么结果，你会排除哪一种峰形？"></textarea>
+          <details class="condition-help">
+            <summary>看看怎样写出可核对的条件</summary>
+            <p>例如，若补测时考虑误差后仍能排除仅右峰，且读数符合双峰，我才会支持补回左峰。若两种解释都成立，我会继续保留待定。</p>
+          </details>
+          <label for="single-comment">哪条证据影响了你？<small>选填</small></label>
+          <textarea rows="2" maxlength="1200" data-single="comment" id="single-comment" placeholder="可以写下你的不同意见或复算发现。"></textarea>
+          <label for="single-reader">记录人或代号<small>选填</small></label>
+          <input type="text" id="single-reader" data-single="reader" maxlength="48" autocomplete="off" placeholder="留空则署为匿名读者">
+          <div id="single-error" role="alert"></div>
+          <button type="submit" id="single-export" class="primary" ${valid?'':'disabled'}>${icon('download')}只下载本题复核记录</button>
+          <small>Markdown 文件含版本、署名和复算出处。仅在本机生成，刷新后清空。请勿填写敏感信息。</small>
+          <div id="single-status" role="status"></div>
+        </div>
+      </div>`;
+    $('#formula').after(form);
+    form.querySelector('.case-reason').textContent=stamp.reason.trim()?stamp.reason:'未填写初判理由';
+    const message=$('#single-error'),status=$('#single-status');
+    function feedback(){
+      $('#single-feedback').textContent=[
+        '你选择补回左峰。现有读数仍符合仅右峰，请说明如何排除它。',
+        '你判断只有右峰。现有读数也符合双峰，请说明如何排除双峰。',
+        '保留待定时，也可以写下哪一种新观测会让你作出确定判断。'
+      ][single.verdict]||'';
+    }
+    for(const el of form.querySelectorAll('[data-single]')){
+      const field=el.dataset.single;
+      el.value=single[field];
+      el.oninput=el.onchange=()=>{
+        single[field]=el.value;
+        el.removeAttribute('aria-invalid');message.textContent='';status.textContent='';
+        if(field==='verdict')feedback();
+      };
+    }
+    feedback();
+    $('#back-sums').onclick=()=>{ $('#proof [data-point]').focus();$('#proof').scrollIntoView({block:'start'}); };
+    form.onsubmit=e=>{
+      e.preventDefault();
+      if(!valid || !single.initial)return;
+      const missing=single.verdict===''?'verdict':!single.condition.trim()?'condition':'';
+      if(missing){
+        const el=$('#single-'+missing);
+        message.textContent=missing==='verdict'?'请选择复核后的判断。':'请写下什么证据会让你改判。';
+        el.setAttribute('aria-invalid','true');el.focus();return;
+      }
+      download(`工业RSI-左峰单题复核-v${reviewVersion}.md`,singleReport());
+      status.textContent='已生成本题记录。若要补充意见，修改后可以再次下载。';
+    };
+  }
+
+  function singleReport(){
+    const first=single.initial,t=tasks[0],item=pages[0];
+    const rows=probeLabels.map((label,i)=>
+      `| 0${i+1} ${label} | ${fmt(industrial.a[i])} | ${fmt(industrial.b[i])} | ${industrial.a[i]} | 0 |`);
+    const math=probeLabels.map((label,i)=>[`### 0${i+1}　${label}`,
+      ...['a','b'].map(k=>{
+        const {mean,delta}=industrial.terms[k][i];
+        return `${k.toUpperCase()}　${mean} ${delta.startsWith('-')?'− '+delta.slice(1):'+ '+delta} = ${industrial[k][i]}`;
+      })].join('\n\n'));
+    return [
+      '# 工业 RSI 单题复核记录 · 该补回左峰吗？',
+      `记录版本　v${reviewVersion}　｜　${item.version}`,
+      '研究与批注署名　杨凯迪（Cody）　｜　工业 RSI 个人研究',
+      '任职　深圳市千帆共创科技有限公司 CTO、TEAM AGENT 项目负责人、千帆 GEO 产品负责人',
+      '本题由读者独立判断。以下读者意见仅代表记录人。',
+      '记录人',note(single.reader.trim()||'匿名读者'),
+      '## 1　揭晓前的原始判断',
+      t.question,`原始判断　${first.pick}`,'当时的理由',note(first.reason),
+      '本次作答前的曲面切换　'+first.viewed,
+      '初判时间（UTC）　'+first.at,
+      '## 2　复核证据',
+      'A 仅右峰，B 双峰。表内读数显示六位小数，差值由精确分数核对。',
+      ['| 测点 | A 仅右峰 | B 双峰 | 两者共同的精确读数 | 精确差值 |','| --- | ---: | ---: | ---: | ---: |',...rows].join('\n'),
+      '作者判断　杨凯迪（Cody）在这对合成曲面上保留两种解释，仅凭这三次读数无法确定是否应该补回左峰。',
+      '## 3　读者复核结论',
+      '复核后的判断　'+t.choices[Number(single.verdict)],
+      '哪条证据影响了我',note(single.comment),
+      '我的改判条件',note(single.condition),
+      '记录生成时间（UTC）　'+new Date().toISOString(),
+      '## 4　同版复算依据',
+      '按公开分项相加，核对 A、B 的读数。测量值不等于峰高。',...math,
+      '范围　只复算这一对公开合成曲面。另组 16 个待定样例仅有汇总，不纳入本题，也不能据此推算现场表现。',
+      `[工业 RSI 实验](${item.study.canonical}) · [批注《${item.noteTitle}》](${item.study.canonical}#review) · [公开复算页](${root}research/rsi-three-readings/)`,
+      `[固定版公开测量数据](https://github.com/ykd0926/ai-evidence-lab/blob/${inputRevision}/data/evidence.js)　版本 ${inputRevision}，只取 industrial 中两张曲面的三组读数与分项。`
+    ].join('\n\n')+'\n';
   }
 
   const dlg=$('#drawer');
@@ -362,10 +511,14 @@
         <label>哪条证据影响了你的判断？<textarea data-entry="${i}" data-field="note" maxlength="1200" rows="2"></textarea></label>
         <label>下一步想补什么证据？<textarea data-entry="${i}" data-field="next" maxlength="800" rows="2"></textarea></label>`:
         `<button class="text-link" data-goto="${i}">去做这道题 ${icon('arrow')}</button>`}
+        ${!i&&state[0].done?`<button type="button" class="text-link" id="editSingle">${icon('pen')}填写或下载工业 RSI 单题记录</button>`:''}
       </section>`).join('')}
       <div class="sticky"><button class="primary" id="export">${icon('download')}下载我的记录</button></div>`);
     state.forEach((s,i)=>{if(s.done)$('#prior'+i).textContent=s.reason||'未填写'});
     all('[data-entry]').forEach(el=>el.value=state[el.dataset.entry][el.dataset.field]);
+    if($('#editSingle'))$('#editSingle').onclick=()=>{
+      dlg.close();if(index!==0)go(0);focusSingle();
+    };
     $('#export').onclick=()=>download('我的研究判断记录.md',report());
   }
   // A note remains plain text when the exported record is rendered as Markdown.
@@ -381,6 +534,8 @@
           '最初判断　'+(t.choices[s.pick]||'尚未选择'),'当时的依据',note(s.reason)];
         if(s.done)lines.push('看到的证据　'+t.evidence,'解释　'+t.why,'边界　'+t.limit,
           '复核结论　'+(s.review||'未选择'),'判断理由',note(s.note),'下一步',note(s.next));
+        if(i===0 && s.done && single.verdict!=='')lines.push('单题复核后的判断　'+tasks[0].choices[Number(single.verdict)],
+          '证据说明',note(single.comment),'改判条件',note(single.condition));
         return lines.join('\n\n');
       })].join('\n\n')+'\n';
   }
@@ -407,7 +562,11 @@
       if(el.matches('.jump'))$('#review').focus({preventScroll:true});
     }
     if(d.goto!==undefined){dlg.close();go(Number(d.goto))}
-    if(d.shape){shape=d.shape;refreshSurface(true)}
+    if(d.shape){
+      if(d.shape!=='read')shape=d.shape;
+      if(!state[0].done)single.mode=d.shape;
+      refreshSurface(true);
+    }
     if(d.probe!==undefined||d.point!==undefined){
       probe=Number(d.probe??d.point);refreshSurface();if(state[0].done)setFormula();
     }
