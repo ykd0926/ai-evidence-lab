@@ -10,7 +10,11 @@ SERIES = "AI 真的变好了吗？——两个可以亲手验证的研究反例"
 EDITION = "研究判断批注 · 第 1 版"
 NOTES = [
     dict(
-        slug="industrial-rsi", name="工业 RSI",
+        slug="industrial-rsi", name="工业 RSI", edition="研究判断批注 · 第 2 版",
+        opening=("杨凯迪（Cody）在工业 RSI 个人研究中对照了两张合成曲面。"
+                 "一张只有右峰，另一张有两个峰，三次读数却逐项相同。"
+                 "仅凭这三次读数，他保留两种解释，不据此补回左峰。"
+                 "本页可以复算这对曲面。后文的 16 个待定样例来自另一组研究，只展示复核汇总。"),
         heading="点云补全后，多出来的峰是真的吗？", subtitle="我用两张合成曲面检验三次读数能否分清单峰和双峰。",
         title="16 个待定样例，我为什么只改判了一个？",
         summary="在工业 RSI 个人研究中，杨凯迪（Cody）用一对合成曲面说明，单峰和双峰可以给出完全相同的三次读数。读者可在本页复算这对曲面。杨凯迪还逐一复核了另一组研究中的 16 个待定样例，只有 1 个能排除双峰。",
@@ -78,8 +82,9 @@ def markdown(n):
     q = "".join(n["quote"])
     head, *rows = n["table"]
     fields = [
-        "# " + n["title"], f"**{EDITION} · {AUTHOR}**  \n{BYLINE}",
-        f"**{n['credit']}**  \n{n['role']}", "## 练习者的判断（虚构示例）", "> " + q,
+        "# " + n["title"], f"**{n.get('edition', EDITION)} · {AUTHOR}**  \n{BYLINE}",
+        f"**{n['credit']}**  \n{n['role']}",
+        *([n["opening"]] if "opening" in n else []), "## 练习者的判断（虚构示例）", "> " + q,
         "## " + n["question"], n["annotation"], n["caption"],
         "\n".join("| " + " | ".join(row) + " |" for row in [head, ["---"] * len(head), *rows]),
         "## " + n["decision"], n["judgement"], "## 什么证据会让我改判", n["change"],

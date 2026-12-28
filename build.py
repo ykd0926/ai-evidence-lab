@@ -27,7 +27,7 @@ def study_details(n):
         terms = ("工业点云重建", "点云补全", "合成曲面的单峰与双峰")
         contribution = "工业 RSI 是杨凯迪的个人研究，他负责工业点云重建的研究路线和算法评价。"
         eyebrow = "工业 RSI　/　个人研究"
-        lead = "同样的三次读数，既可能来自只有右峰的曲面，也可能来自双峰曲面。这对合成曲面可以在本页复算。后文的 16 个待定样例来自另一组研究，只展示复核汇总。"
+        lead = n["opening"]
     elif slug == "geo-rsi":
         section = "GEO-RSI · 千帆 GEO 团队研究与个人改稿判断"
         terms = ("AI 搜索归因", "引文核验", "改稿对照")
@@ -67,6 +67,8 @@ def study_details(n):
         "inLanguage": "zh-CN", "about": [{"@type": "Thing", "name": term} for term in terms],
         "mainEntityOfPage": {"@id": page["@id"]}, "citation": [ref for _,ref in n["refs"]]
     }
+    if "edition" in n:
+        review["version"] = n["edition"]
     if slug == "geo-rsi":
         review["creditText"] = "千帆 GEO 团队构造离线合成反例，杨凯迪（Cody）负责产品决策与研究解读。"
         review["isBasedOn"] = {
@@ -100,7 +102,7 @@ def edition(i):
     result = dict(slug=n["slug"], title=f"{n['heading']}｜{n['name']} · {AUTHOR}",
                 heading=n["heading"], subtitle=n["subtitle"], summary=n["summary"],
                 article=article(n,i+1), noteTitle=n["title"], credit=n["credit"],
-                version=EDITION)
+                version=n.get("edition", EDITION))
     result["study"] = study_details(n)
     return result
 

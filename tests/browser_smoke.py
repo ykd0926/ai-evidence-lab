@@ -50,6 +50,9 @@ def exercise(browser, path, width):
     download("#template", "records/template.md")
     press("#reveal")
     assert "先选" in find("#warning").inner_text()
+    assert find("#raw-reading").is_visible()
+    press("[data-probe='2']")
+    assert "参考位置" in find("#raw-reading").inner_text()
     readings = find(".readings").inner_text()
     press("[data-shape=a]")
     assert find(".readings").inner_text() == readings
@@ -61,6 +64,21 @@ def exercise(browser, path, width):
         press(f"[data-point='{i}']")
         assert find("#formula code").count() == 2
     assert "核对失败" not in find("#proof").inner_text()
+    press("#toSingle")
+    press("#single-export")
+    assert find("#single-verdict").get_attribute("aria-invalid") == "true"
+    find("#single-verdict").select_option(value="2")
+    find("#single-condition").fill("   ")
+    press("#single-export")
+    assert find("#single-condition").get_attribute("aria-invalid") == "true"
+    find("#single-condition").fill("新观测排除仅右峰且与双峰相符。")
+    one = download("#single-export")
+    assert all(value in one for value in (
+        "杨凯迪（Cody）", "工业 RSI 个人研究", "记录版本", "补回左峰", "依据甲",
+        "证据不足，暂不判断峰数", "新观测排除仅右峰", "1.007694", "1.028984",
+        "1.000479", "264161/262144", "精确差值", "data/evidence.js", "A 仅右峰"))
+    assert all(value not in one for value in ("P07", "P08", "file://", "127.0.0.1"))
+    assert find("#progress").inner_text() == "1 / 3"
     check_layout()
 
     press("#next")
@@ -74,6 +92,10 @@ def exercise(browser, path, width):
     press("[data-view=after]")
     check_layout()
 
+    press('[data-task="0"]')
+    assert find("#single-verdict").input_value() == "2"
+    assert find("#single-condition").input_value() == "新观测排除仅右峰且与双峰相符。"
+    press('[data-task="1"]')
     press("#next")
     press("label:has(input[value='1'])")
     press("#reveal")
