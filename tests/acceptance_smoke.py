@@ -14,6 +14,25 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_static_decision(browser, url, width, expected):
+    """A reader can open the whole decision directly, with scripting disabled."""
+    page = browser.new_page(java_script_enabled=False, locale="zh-CN",
+                            viewport={"width": width, "height": 844}, is_mobile=width < 740)
+    try:
+        assert page.goto(url + "#author").status == 200
+        panel = page.locator("#author")
+        assert panel.is_visible()
+        text = panel.inner_text()
+        assert "杨凯迪（Cody）" in text and all(phrase in text for phrase in expected)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        page.locator("#writeLink").click()
+        assert panel.is_hidden()
+        page.locator("#authorLink").click()
+        assert panel.is_visible()
+    finally:
+        page.close()
+
+
 def run_sheet(browser, url, width, capture=None):
     mobile = width < 740
     ctx = browser.new_context(viewport={"width": width, "height": 844}, has_touch=mobile,
@@ -51,6 +70,11 @@ def run_sheet(browser, url, width, capture=None):
     assert "杨凯迪（Cody）" in p.inner_text(".identity") and find("#review").is_hidden()
     assert find("#who").input_value() == "" and not find("input:checked").count()
     check("start")
+    assert find("#author").is_hidden()
+    press("#authorLink")
+    assert find("#author").is_visible() and find("#work").is_hidden()
+    press("#writeLink")
+    assert find("#review").is_hidden() and not find("input:checked").count()
     assert download("a.download") == (SHEET / "blank-a4.pdf").read_bytes()
     blank = download(".tools a[download]").decode("utf-8")
     assert "初判" in blank and "改判条件" in blank and "杨凯迪（Cody）" in blank
@@ -58,6 +82,9 @@ def run_sheet(browser, url, width, capture=None):
     assert find("#review").is_hidden()
     p.fill("#who", "虚构练习者")
     p.fill("#why", "左探针有读数")
+    press("#authorLink")
+    press("#backToSheet")
+    assert p.input_value("#why") == "左探针有读数" and find("#why").is_editable()
     for name in ("firstmatch", "firstpeak", "firstallow"):
         pick(name, 0)
     press("#reveal")
@@ -80,6 +107,11 @@ def run_sheet(browser, url, width, capture=None):
     press("#expert summary")
     assert "左峰存在" in p.inner_text("#comparison")
     check("final")
+    press("#seeAll")
+    assert find("#author .rule-list li").count() == 4
+    press("#writeLink")
+    assert find("#review").is_visible() and not find("#why").is_editable()
+    assert p.input_value("#condition") == "计入误差后支持双峰且排除仅右峰"
     answer = download("#export")
     for term in ["v1.0", "杨凯迪（Cody）", "虚构练习者", "初判", "已证实", "允许", "左探针有读数",
                  "1.007694 与两种解释均相符", "待定", "暂缓", "改判条件", "计入误差后支持双峰且排除仅右峰",
@@ -96,6 +128,9 @@ def run_sheet(browser, url, width, capture=None):
         p.goto(copy.as_uri())
         assert find("[name=firstpeak]:checked").input_value() == "已证实"
         assert find("[name=finalpeak]:checked").input_value() == "待定"
+        press("#authorLink")
+        assert find("#author img").evaluate("img => img.naturalWidth > 0")
+        press("#writeLink")
         assert download("#export") == answer
         press("#clear")
         press("#clearYes")
@@ -110,7 +145,12 @@ def exercise_local(browser):
         Thread(target=http.serve_forever, daemon=True).start()
         try:
             for w in (1366, 390):
-                run_sheet(browser, f"http://127.0.0.1:{http.server_port}/", w)
+                url = f"http://127.0.0.1:{http.server_port}/"
+                run_sheet(browser, url, w)
+                check_static_decision(browser, url, w, (
+                    "工业 RSI 个人研究", "左峰待定", "暂缓自动补峰", "264161/262144",
+                    "排除 A，仍支持 B", "排除 B，仍支持 A", "都能解释", "都解释不了",
+                    "未实际进行第四次测量"))
         finally:
             http.shutdown()
 
