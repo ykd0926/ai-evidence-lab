@@ -214,6 +214,25 @@ def tutorial_archive():
     return target
 
 
+def geo_tutorial_archive():
+    """打包同一份公开练习和两件静态附件，移除联网入口。"""
+    import zipfile
+
+    folder = ROOT / "geo-rsi/tutorial"
+    target = ROOT / "dist/geo-rsi/tutorial/offline.zip"
+    target.parent.mkdir(exist_ok=True, parents=True)
+    with zipfile.ZipFile(target, "w") as archive:
+        for name in ("index.html", "blank.md", "author.txt"):
+            content = (folder / name).read_bytes()
+            if name == "index.html":
+                content = re.sub(rb'<a data-online [^>]+>[^<]+</a>', b'', content)
+            item = zipfile.ZipInfo(name)
+            item.create_system = 3
+            item.external_attr = 0o100644 << 16
+            archive.writestr(item, content, compress_type=zipfile.ZIP_DEFLATED)
+    return target
+
+
 if __name__ == "__main__":
     portable = standalone()
     for idx, item in enumerate(NOTES):
@@ -225,5 +244,6 @@ if __name__ == "__main__":
     write("assets/downloads.js",downloads())
     write("dist/ai-evidence-lab.html",portable)
     tutorial_archive()
-    print("OK · 1 份工业实战教程离线包 / 1 首页 / 3 独立实验 / 3 份批注 / 3 份虚构示例 / 1 单文件版")
+    geo_tutorial_archive()
+    print("OK · 工业与 GEO 两份实战教程离线包 / 1 首页 / 3 独立实验 / 3 份批注 / 3 份虚构示例 / 1 单文件版")
 

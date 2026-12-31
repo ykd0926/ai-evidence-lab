@@ -170,4 +170,7 @@ if __name__ == "__main__":
         from tutorial_smoke import exercise_tutorial
         for width in (1366, 390):
             exercise_tutorial(chromium, width)
+        from geo_tutorial_smoke import exercise_geo_tutorial
+        for width in (1366, 390):
+            exercise_geo_tutorial(chromium, width)
         chromium.close()

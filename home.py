@@ -82,6 +82,9 @@ def column(i, n, c):
     slug = n["slug"]
     link = slug + "/index.html"
     key = "sample-" + slug
+    tutorial = (f'<a href="{URL}geo-rsi/tutorial/" target="_blank" rel="noopener noreferrer">GEO 验收实战</a>'
+                if slug == "geo-rsi" else "")
+    routes_style = ' style="flex-wrap:wrap;row-gap:0"' if tutorial else ""
     fields = "".join(f'<div><dt>{label}</dt><dd>{escape(c[k])}</dd></div>' for label,k in FIELDS)
     return f"""
     <section class="judgment" aria-labelledby="ask-{slug}">
@@ -90,9 +93,9 @@ def column(i, n, c):
       <h3 id="ask-{slug}">{c['question']}</h3>
       <p class="action-text">{c['work']}</p>
       <p class="threshold"><b>改判条件</b>{c['change']}</p>
-      <div class="routes">
+      <div class="routes"{routes_style}>
         <a data-lab="{i}" href="{link}" aria-label="做这一题 · {n['name']}">做这一题 <svg class="ic" aria-hidden="true"><use href="#arrow"/></svg></a>
-        <a data-lab="{i}" data-read-note href="{link}#review" aria-label="看批注 · {n['title']}">看批注</a>
+        <a data-lab="{i}" data-read-note href="{link}#review" aria-label="看批注 · {n['title']}">看批注</a>{tutorial}
       </div>
       <details class="specimen" id="{key}">
         <summary>读者复核示例 · {c['reader']}（虚构）</summary>

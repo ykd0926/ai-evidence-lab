@@ -136,6 +136,7 @@ def article(n, number, lead=''):
  <aside aria-label="GEO 改稿评审练习">
   <strong>配套练习 · GEO 优化怎么验收？</strong>
   <div class="footnotes">{link("填写 GEO 改稿评审单", sheet)}{link(post_label, post)}</div>
+  <div class="footnotes">{link("GEO 验收实战：4 份回答都引了同两篇报道，能签几次推荐？", "https://ykd0926.github.io/ai-evidence-lab/geo-rsi/tutorial/")}</div>
   <p>逐句批改一份模拟报告，再对照杨凯迪（Cody）的批改意见。你也可以填写自己的脱敏报告，在本机下载记录。离线反例由千帆 GEO 团队构造，评审意见和改判条件是杨凯迪作为千帆 GEO 产品负责人的个人判断。</p>
  </aside>"""
     if "companion" in n:
