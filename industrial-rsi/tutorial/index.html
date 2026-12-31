@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工业点云重建实战：从两份候选结果到一张验收单 · 杨凯迪（Cody）</title>
+<link rel="canonical" href="https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/tutorial/">
+<meta name="author" content="杨凯迪（Cody）">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "工业点云重建实战：从两份候选结果到一张验收单",
+  "inLanguage": "zh-CN",
+  "url": "https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/tutorial/",
+  "author": {
+    "@type": "Person",
+    "@id": "https://iqfgc.com/about/cody/#person",
+    "name": "杨凯迪",
+    "alternateName": "Cody",
+    "url": "https://iqfgc.com/about/cody/"
+  },
+  "articleSection": "工业 RSI 个人研究",
+  "image": "https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/acceptance/three-readings.png",
+  "description": "按两份公开合成测量记录复算三次读数，区分读数吻合、左峰存在和自动补峰许可，填写教学验收单。"
+}
+</script>
+<meta name="description" content="杨凯迪（Cody）的工业 RSI 个人研究。用两份公开合成测量记录复算三次读数，核对误判风险，签署一张教学验收意见。">
+<link rel="stylesheet" href="tutorial.css">
+<noscript><style>.js,form,.rail,.taskNav{display:none!important}.layout{display:block;max-width:800px}#paper{display:none!important}@media print{.page{display:block!important}}</style></noscript>
+</head>
+<body>
+<div class="page">
+<header class="bar"><div class="wrap top">
+ <div class="identity"><svg aria-hidden="true" width="40" height="28" viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M1 22h4c4 0 5-10 9-10s3 10 7 10S25 4 30 4s3 18 9 18M1 25h38" /><circle cx="14" cy="7" r="2.5" fill="#c1632f" stroke="none"/></svg>反例实验室<span>工业 RSI</span></div>
+ <nav aria-label="资料"><a href="#review" id="toReview">作者示范</a><button type="button" class="mini js" data-file="kit.zip"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> <span>复算包</span></button></nav>
+</div></header>
+<main>
+<div class="wrap layout">
+<div class="lesson">
+ <div class="mast">
+  <p class="kicker"><i></i>工程验收实操　/　合成样例 01</p>
+  <h1>工业点云重建实战<span class="spoken">：</span><span class="subtitle">从两份候选结果到一张验收单</span></h1>
+  <p class="author"><strong>杨凯迪（Cody）</strong><span>工业 RSI 个人研究</span></p>
+  <p class="hook">你收到两份重建结果。A 只有右峰，B 多了一座左峰。<strong>“B 的读数都对，A 能删吗？”</strong></p>
+  <figure class="hero"><img width="1400" height="496" src="../acceptance/peaks.png" alt="左图 A 仅右峰，右图 B 为双峰，两张合成曲面三次读数逐项相等"><figcaption><span>杨凯迪原图 · 合成曲面示意</span><a href="#figure" id="seeFigure">查看测点与原始读数 ↘</a></figcaption></figure>
+  <p>这次由你签收。先记下直觉，再用原始分数验算。最后把<strong>读数是否吻合、左峰能否确认、是否允许自动补峰</strong>分开签，给下一位接手人留一句能执行的意见。</p>
+  <noscript><p class="warning">JavaScript 已关闭。可直接阅读正文、对照图和作者示范。完整压缩包内附 CSV、Python 脚本及可手填的空白验收单。</p></noscript>
+ </div>
+ <section id="receive" class="phase">
+  <div class="step">01<span></span>收件</div>
+  <h2>核对交来的两份文件</h2>
+  <p>这两份 CSV 从同一版公开合成数据拆出，各有三行。它们记录了候选曲面的测量分项，没有原始扫描点坐标。只需浏览器就能走完练习，也可以下载文件自行复算。</p>
+  <div class="files"><div><div class="record"><span class="filetag">A</span><div><b>仅右峰</b><small>candidate-A.csv</small></div></div><div class="actions js"><button class="link" type="button" aria-label="查看候选 A 的分项" data-side="0">查看</button><button class="link" type="button" aria-label="下载候选 A" data-file="A">下载 ↓</button></div></div><div><div class="record"><span class="filetag">B</span><div><b>双峰</b><small>candidate-B.csv</small></div></div><div class="actions js"><button class="link" type="button" aria-label="查看候选 B 的分项" data-side="1">查看</button><button class="link" type="button" aria-label="下载候选 B" data-file="B">下载 ↓</button></div></div></div>
+  <details><summary>文件里这三列数，应该怎么看？</summary>
+   <p>先按 <code>position</code> 对齐左探针、右探针、参考位置。<code>mean</code> 是区域平均深度，<code>delta</code> 是该次零点与测量残差的合计，<code>reading</code> 是待核对的原始读数。前两项相加，必须等于第三项。</p>
+   <p>用文本编辑器查看分数。电子表格可能会把分数转成日期或截短长整数，导入时请把各列设为文本。文件被改写后请改用原件。</p>
+  </details>
+  <form id="initial">
+   <fieldset><legend>如果现在就要交接，你会怎么处理？</legend>
+    <div class="choices"><label class="pick"><input type="radio" name="first" value="只留 A"><span>只留 A</span></label><label class="pick"><input type="radio" name="first" value="只留 B"><span>只留 B</span></label><label class="pick"><input type="radio" name="first" value="两份都留"><span>两份都留</span></label><label class="pick"><input type="radio" name="first" value="暂时拿不准"><span>暂时拿不准</span></label></div>
+   </fieldset>
+   <div class="row"><button class="primary" id="lock">记录初判，去复算 →</button><span id="firstState" class="muted" role="status">初判与最终意见分开保存</span></div>
+  </form>
+ </section>
+ <section id="verify" class="phase">
+  <div class="step">02<span></span>复算</div>
+  <h2>别只对屏幕上的六位小数</h2>
+  <p>从左探针开始。A 的区域均值是 <code>264065/262144</code>，把 <code>3/8192</code> 通分成 <code>96/262144</code>，相加得到 <strong>264161/262144</strong>。B 的两个分项都变了，和还能相同吗？</p>
+  <p class="fine">按测量项逐行比较。A 和 B 各自的测量区域可以不同，原图中的两个橙色参考区域位置不同。</p>
+  <div class="box js" id="calcbox">
+   <div class="row spread"><b id="inputLabel">内置原件 · A 和 B</b><button class="link" id="pick" type="button">选择本地两份 CSV</button></div>
+   <input id="csv" type="file" accept=".csv,text/csv" multiple hidden>
+   <p class="fine">只核本例的两份记录，文件在本机读取。选取文件后须重新复算。</p>
+   <div class="row"><button class="primary" id="run" type="button">复算三次读数</button><button class="link" id="builtin" type="button" hidden>恢复内置原件</button></div>
+   <div id="calcMsg" class="live" role="status"></div>
+  </div>
+  <div class="js" id="output" hidden>
+   <table id="calcTable"><caption>三处读数核对表<span>小数仅供阅读</span></caption><thead><tr><th>测量位置</th><th>A 仅右峰</th><th>B 双峰</th><th>A − B</th></tr></thead><tbody id="sums"></tbody></table>
+   <details><summary>逐行展开六个加法算式</summary><div id="terms"></div></details>
+  </div>
+  <details id="cli"><summary>在电脑上复跑原脚本的工业核对步骤</summary>
+   <p>下载并解压<a href="kit.zip" class="fallbackLink" download="点云复算包.zip">复算包</a>，在含有 <code>check_pair.py</code> 的目录打开终端。用 Python 3.9 或更新版本执行下面这条命令，无需安装第三方库。</p>
+   <pre><code>python -X utf8 check_pair.py</code></pre>
+   <p>新入口读取你手里的两份 CSV，调用原版 <code>verify.py</code> 中的工业核对函数。三行差值应依次为 <code>0、0、0</code>。如出现文件缺失、位置错配或分数不符，先退回核对文件，别继续签收。</p>
+   <p class="fine">浏览器用整数分数独立验算，不在网页中执行 Python。命令行输出可以和本页逐项对照。下载练习单前仍需点击页面的复算按钮。</p>
+  </details>
+  <details id="figure"><summary>查看原始对照图与测量位置</summary>
+   <figure><a href="../acceptance/three-readings.png" id="full" download="三次读数原始对照图.png"><img src="../acceptance/three-readings.png" alt="原始对照图，依次展示两种峰形剖面、三次测量的矩形足迹、平均值和最终读数"></a>
+   <figcaption>图中橙色 ③ 是第三读，对应文件中的参考位置。矩形表示每次测量覆盖的区域。<span class="js">点图放大</span></figcaption></figure>
+   <p>注意第三读的测量位置。图里 A 和 B 的橙色矩形并不重合。这里比较的是两种候选在各自给定测量条件下的三次输出，不能把它说成同一组固定空间坐标上的三个点高。</p>
+  </details>
+  <a class="next js" href="#risk" id="goRisk" hidden>继续核对两种处理的后果 ↓</a>
+ </section>
+ <section class="phase" id="risk">
+  <div class="step">03<span></span>复核</div>
+  <h2>把 A 和 B 轮流当作真值</h2>
+  <p>交接人想定一条规则，以后只要遇到这组三次读数，就统一交付同一种峰形。先想想，这条规则在哪个样例上会出错？</p>
+  <form id="riskForm">
+   <div class="twocol"><div><label for="dual">一律输出双峰</label><select id="dual"><option value="">选择后果</option><option value="add">A 被添了左峰</option><option value="miss">B 被漏掉左峰</option><option value="both">两例都正确</option></select></div><div><label for="single">一律输出仅右峰</label><select id="single"><option value="">选择后果</option><option value="add">A 被添了左峰</option><option value="miss">B 被漏掉左峰</option><option value="both">两例都正确</option></select></div></div>
+   <div class="row"><button class="secondary">核对我的判断</button><span class="muted">可修改后重试</span></div>
+   <div class="live" role="status" id="riskMsg"></div>
+   <div class="explain" id="riskPass" hidden><strong>两种固定做法都各错一例。</strong> 如果只报总数，就看不出一种是把不存在的峰补了出来，另一种是把已有的峰漏掉了。交接时要把两种后果写清楚。<br><a class="next" href="#sign">填写验收意见 ↓</a></div>
+  </form>
+ </section>
+ <section class="phase" id="sign">
+  <div class="step">04<span></span>签署</div>
+  <h2>只在证据支持的范围内签字</h2>
+  <p>把形状判断和操作许可分开填。最后写明，交接人接下来要保留什么、补查什么。签署前可对照<a href="#review" class="authorJump">杨凯迪的示范</a>，不会改动你已填的内容。</p>
+  <form id="opinion" class="sheet">
+   <div class="sheethead"><span>点云补全验收单</span><small>教学练习 · 01</small></div>
+   <p class="fine" id="statusline">尚未完成收件和复核。</p>
+   <fieldset><legend>哪份候选与读数吻合？</legend><div class="choices"><label class="pick"><input type="radio" name="fit" value="两份均吻合"><span>两份均吻合</span></label><label class="pick"><input type="radio" name="fit" value="仅 A"><span>仅 A</span></label><label class="pick"><input type="radio" name="fit" value="仅 B"><span>仅 B</span></label><label class="pick"><input type="radio" name="fit" value="待核"><span>待核</span></label></div></fieldset><fieldset><legend>左峰存在吗？</legend><div class="choices"><label class="pick"><input type="radio" name="peak" value="已证实"><span>已证实</span></label><label class="pick"><input type="radio" name="peak" value="已排除"><span>已排除</span></label><label class="pick"><input type="radio" name="peak" value="待定"><span>待定</span></label></div></fieldset><fieldset><legend>只凭这三次读数，允许自动补峰吗？</legend><div class="choices"><label class="pick"><input type="radio" name="auto" value="允许"><span>允许</span></label><label class="pick"><input type="radio" name="auto" value="暂缓"><span>暂缓</span></label></div></fieldset>
+   <label for="gate">什么证据能让我支持补回左峰？</label>
+   <select id="gate"><option value="">选择改判条件</option><option value="decimal">把原始读数再多显示几位</option><option value="closer">新读数更接近 B，但计入误差后 A 仍可能成立</option><option value="exclude">独立观测计入误差后仍能排除 A、支持 B</option></select><p id="gateRead" class="fine" hidden></p>
+   <label for="action">给接手人的一句话</label>
+   <textarea id="action" rows="3" maxlength="260" placeholder="写下要保留的材料、暂缓的动作和下一步取证要求。"></textarea>
+   <div class="twocol"><div><label for="signer">签署人 · 姓名或代号</label><input id="signer" maxlength="35" autocomplete="off" placeholder="由你本人填写"></div><div><label for="day">签署日期</label><input type="date" id="day"></div></div>
+   <label class="check"><input type="checkbox" id="attest"><span>我确认以上是本人的练习意见，仅用于本对合成候选，不能作为设备或生产放行凭证。</span></label>
+   <div class="row"><button class="primary" id="commit">签署练习单</button><button class="link" type="button" id="draft">下载未签署草稿</button></div>
+   <div id="signMsg" class="live" role="status" tabindex="-1"></div>
+   <div id="done" hidden>
+    <div id="signedText"></div>
+    <div class="row"><button class="primary" type="button" id="getSigned"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> 下载验收单</button><button class="secondary" type="button" id="print">打印 / 存为 PDF</button></div>
+    <p class="fine">下载格式为 Markdown。若再修改内容，需要重新签署。</p>
+   </div>
+  </form>
+  <p class="fine js">页面只检查结构化选择是否符合本题证据，交接文字由你负责。不同意见可保留在草稿中。关闭或刷新前请下载，页面不会上传或自动保存。</p>
+ </section>
+ <section class="phase" id="review">
+  <div class="step">示范<span></span>个人研究</div>
+  <h2>杨凯迪（Cody）会怎么签？</h2>
+  <p class="by">工业 RSI 个人研究　·　研究路线与算法评价</p>
+  <details id="sample">
+   <summary>查看完整判断与示范回执</summary>
+   <div class="authorBody">
+    <p>我会先退回“B 对得上，所以可以删 A”这句意见。只要把 A 的三组分项也算一遍，就会看到，被建议删除的那份同样通过了读数核对。</p>
+    <p>我用这对合成曲面检查了一件事。如果把三次读数当成确认峰形的充分条件，会在哪一步签错？为此我把 A、B 分别当成真值，逐一核对固定输出双峰和固定输出仅右峰的后果，再把判断拆成验收单上的三栏。</p>
+    <div class="sampleSlip"><h3>示范意见 <small>不代替读者签字</small></h3>
+     <dl><dt>读数吻合</dt><dd><b>A、B 均吻合。</b>左、右、参考位置对应的原始读数约为 1.007694、1.028984、1.000479。三组精确差值都是 0。</dd>
+     <dt>左峰存在</dt><dd><b>待定。</b>左探针测的是局部量。仅右峰的 A 也能给出 264161/262144。</dd>
+     <dt>自动补峰</dt><dd><b>暂缓。</b>固定选 B 会给 A 添峰，固定选 A 又会漏掉 B 的左峰。</dd>
+     <dt>交接意见</dt><dd>保留 A、B 和测量记录。先找一项能区分两种形状的独立观测，算入误差后再签形状结论。</dd></dl>
+    </div>
+    <h3>补证以后，我按这四种情况改判</h3>
+    <ul><li>排除 A，仍支持 B，才支持在本例补回左峰。</li><li>排除 B，仍支持 A，才支持在两个候选中选仅右峰。</li><li>A、B 都说得通，左峰继续待定。</li><li>两个都说不通，先回查测量和模型，暂不选取任何一份。</li></ul>
+    <p>本题并未实际进行第四次测量。补证时我会先问，考虑误差以后，这一项观测能否让两个候选给出的范围不再重叠？</p>
+    <div class="row js"><a class="next" href="#sign">↑ 回到我的验收单</a><button type="button" class="link" data-file="sample.md">下载虚构填写示例 ↓</button></div>
+   </div>
+  </details>
+  <h3>哪些结论不能带到生产现场？</h3>
+  <p>这里核的是一对公开合成曲面在指定条件下的读数。原图用来解释形状。没有从扫描点重新训练或生成曲面，没有实施补测，也没有评估真实设备的准确率。两种固定做法各错一次，不能换算成算法的现场错误率。</p>
+  <p>另一次研究包含 243 个合成样例。我复核了其中 16 个待定样例，只有 1 个达到排除双峰的条件，另 15 个仍保留两种解释。这一组只有汇总，不能用本题脚本逐个复现。<a href="https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/#review" target="_blank" rel="noopener noreferrer">查看个人复核批注 ↗</a></p>
+ </section>
+ <section class="sources"><h2>原始材料与复算出处</h2>
+  <p class="fine">数据取自反例实验室公开版本 7217480。复算、填写和签署均在你的浏览器中完成。刷新或关闭前，请先下载验收单。</p>
+  <div class="sourceLinks"><a id="offline" download="工业点云重建实战-完整离线包.zip" href="https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/tutorial/offline.zip">下载完整离线包 ↓</a><a href="https://iqfgc.com/about/cody/research/rsi-three-readings/" target="_blank" rel="noopener noreferrer">公开单对复算 ↗</a><a href="https://iqfgc.com/about/cody/research/industrial-rsi/" target="_blank" rel="noopener noreferrer">工业 RSI 研究页 ↗</a><a href="https://www.cnblogs.com/team-agent/p/24102829" target="_blank" rel="noopener noreferrer">点云补全验收手记 ↗</a><a href="https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/acceptance/" target="_blank" rel="noopener noreferrer">原版验收单 ↗</a><a href="https://ykd0926.github.io/ai-evidence-lab/recheck/" target="_blank" rel="noopener noreferrer">公开复算与纠错 ↗</a><a href="https://github.com/ykd0926/ai-evidence-lab/blob/7217480836ebe05a7c43916f82dc76f219a951db/data/evidence.js" target="_blank" rel="noopener noreferrer">公开数据 ↗</a><a href="https://github.com/ykd0926/ai-evidence-lab/blob/7217480836ebe05a7c43916f82dc76f219a951db/verify.py" target="_blank" rel="noopener noreferrer">原版复算脚本 ↗</a></div>
+ </section>
+</div>
+<aside class="rail">
+ <div class="stick"><div class="asideHead">跟做步骤<span id="meter" class="js">0 / 4</span></div>
+ <nav aria-label="教程步骤"><a href="#receive"><i>01</i>收件与初判</a><a href="#verify"><i>02</i>复算读数</a><a href="#risk"><i>03</i>复核误判风险</a><a href="#sign"><i>04</i>签署验收单</a></nav>
+ <p class="fine js" id="progressHint">先在收件区记下初判。填写中可以随时查看示范。</p>
+ <div class="asideTools js"><button class="link" type="button" data-file="blank.md">空白验收单 ↓</button><button class="link" id="reset" type="button">重新练习</button></div>
+ </div>
+</aside>
+</div>
+</main>
+<footer><div class="wrap"><span>工业 RSI 个人研究　/　杨凯迪（Cody）</span><span>教学材料 v1.0</span></div></footer>
+</div>
+<dialog id="preview" aria-label="文件与原图"><div class="dialoghead"><strong id="ptitle">候选记录</strong><button type="button" id="close">关闭 ×</button></div><div id="inside"></div></dialog>
+<div id="paper"></div>
+<script>
+const exercise={"positions": ["左探针", "右探针", "参考位置"], "exact": ["264161/262144", "124297101409/120795955200", "57025999293926562769/56998682783907840000"], "approx": ["1.007694", "1.028984", "1.000479"], "limit": "仅限这对公开合成曲面及指定测量条件。没有第四次实测，也未从原始点云重建曲面。此处签署为教学记录，不能用作设备或生产放行凭证。研究者署名不代替填写者签字。", "source": "[公开复算](https://iqfgc.com/about/cody/research/rsi-three-readings/) · [判断批注](https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/#review) · [原脚本](https://github.com/ykd0926/ai-evidence-lab/blob/7217480836ebe05a7c43916f82dc76f219a951db/verify.py)", "csv": ["﻿candidate,shape,position,mean,delta,reading\nA,仅右峰,左探针,264065/262144,3/8192,264161/262144\nA,仅右峰,右探针,124252864609/120795955200,3/8192,124297101409/120795955200\nA,仅右峰,参考位置,57046872834985122769/56998682783907840000,-3/8192,57025999293926562769/56998682783907840000\n", "﻿candidate,shape,position,mean,delta,reading\nB,双峰,左探针,123639280729/120795955200,-1913891929/120795955200,264161/262144\nB,双峰,右探针,63105496669/60397977600,-1913891929/120795955200,124297101409/120795955200\nB,双峰,参考位置,57887339726313839569/56998682783907840000,-1825418329/120795955200,57025999293926562769/56998682783907840000\n"]};
+const payloads={
+ "A": {
+  "file": "candidate-A.csv",
+  "bytes": "77u/Y2FuZGlkYXRlLHNoYXBlLHBvc2l0aW9uLG1lYW4sZGVsdGEscmVhZGluZw0KQSzku4Xlj7Pls7As5bem5o6i6ZKILDI2NDA2NS8yNjIxNDQsMy84MTkyLDI2NDE2MS8yNjIxNDQNCkEs5LuF5Y+z5bOwLOWPs+aOoumSiCwxMjQyNTI4NjQ2MDkvMTIwNzk1OTU1MjAwLDMvODE5MiwxMjQyOTcxMDE0MDkvMTIwNzk1OTU1MjAwDQpBLOS7heWPs+WzsCzlj4LogIPkvY3nva4sNTcwNDY4NzI4MzQ5ODUxMjI3NjkvNTY5OTg2ODI3ODM5MDc4NDAwMDAsLTMvODE5Miw1NzAyNTk5OTI5MzkyNjU2Mjc2OS81Njk5ODY4Mjc4MzkwNzg0MDAwMA0K",
+  "mime": "text/csv"
+ },
+ "B": {
+  "file": "candidate-B.csv",
+  "bytes": "77u/Y2FuZGlkYXRlLHNoYXBlLHBvc2l0aW9uLG1lYW4sZGVsdGEscmVhZGluZw0KQizlj4zls7As5bem5o6i6ZKILDEyMzYzOTI4MDcyOS8xMjA3OTU5NTUyMDAsLTE5MTM4OTE5MjkvMTIwNzk1OTU1MjAwLDI2NDE2MS8yNjIxNDQNCkIs5Y+M5bOwLOWPs+aOoumSiCw2MzEwNTQ5NjY2OS82MDM5Nzk3NzYwMCwtMTkxMzg5MTkyOS8xMjA3OTU5NTUyMDAsMTI0Mjk3MTAxNDA5LzEyMDc5NTk1NTIwMA0KQizlj4zls7As5Y+C6ICD5L2N572uLDU3ODg3MzM5NzI2MzEzODM5NTY5LzU2OTk4NjgyNzgzOTA3ODQwMDAwLC0xODI1NDE4MzI5LzEyMDc5NTk1NTIwMCw1NzAyNTk5OTI5MzkyNjU2Mjc2OS81Njk5ODY4Mjc4MzkwNzg0MDAwMA0K",
+  "mime": "text/csv"
+ },
+ "blank.md": {
+  "file": "空白验收单.md",
+  "bytes": "IyDngrnkupHooaXlhajpqozmlLbljZUgwrcg56m655m957uD5Lmg5Y2VCgrlt6XkuJogUlNJIOS4quS6uueglOeptuOAgC/jgIDnoJTnqbbkuI7npLrkvovorr7orqHjgIDmnajlh6/ov6rvvIhDb2R577yJCgrlkIjmiJDmoLfkvosgMDHjgIAv44CA5YWs5byA5pWw5o2uIDcyMTc0ODDjgIAv44CA57uD5LmgIHYxLjAKCiMjIDAx44CA5pS25Lu25ZKM5Yid5YikCgotIGNhbmRpZGF0ZS1BLmNzduOAgOS7heWPs+WzsAotIGNhbmRpZGF0ZS1CLmNzduOAgOWPjOWzsAotIOaIkeeahOWIneWIpOOAgOKWoSDlj6rnlZkgQeOAgOKWoSDlj6rnlZkgQuOAgOKWoSDkuKTku73pg73nlZnjgIDilqEg5pqC5pe25ou/5LiN5YeGCgojIyAwMuOAgOS4ieasoeWkjeeulwoK5oyJ5bem5o6i6ZKI44CB5Y+z5o6i6ZKI5ZKM5Y+C6ICD5L2N572u55qE6aG65bqP5YiG5Yir5qC45a+5IG1lYW4gKyBkZWx0YSA9IHJlYWRpbmfjgILljp/lp4vliIbmlbDmmK/moLjlr7nln7rlh4bjgILlhYjnoa7orqTkuKTovrnnmoTliqDlkozlnYfnrKblkIjljp/lp4vliIbmlbDvvIzlho3loavnsr7noa7lt67lgLzjgIIKCnwg5rWL6YeP5L2N572uIHwg5YWs5byA6K+75pWwIHwg57qm5YC8IHwgQSDiiJIgQiB8CnwtLS18LS0tfC0tLTp8LS0tOnwKfCDlt6bmjqLpkoggfCAyNjQxNjEvMjYyMTQ0IHwgMS4wMDc2OTQgfCBfX19fX18gfAp8IOWPs+aOoumSiCB8IDEyNDI5NzEwMTQwOS8xMjA3OTU5NTUyMDAgfCAxLjAyODk4NCB8IF9fX19fXyB8Cnwg5Y+C6ICD5L2N572uIHwgNTcwMjU5OTkyOTM5MjY1NjI3NjkvNTY5OTg2ODI3ODM5MDc4NDAwMDAgfCAxLjAwMDQ3OSB8IF9fX19fXyB8CgrmoLjlr7nnu5PmnpzjgIBfX19fX19fXwoKIyMgMDPjgIDlm7rlrprlpITnkIbnmoTlkI7mnpwKCi0g5LiA5b6L6L6T5Ye65Y+M5bOw44CAX19fX19fX18KLSDkuIDlvovovpPlh7rku4Xlj7Pls7DjgIBfX19fX19fXwoKIyMgMDTjgIDlpI3moLjmhI/op4EKCi0g6K+75pWw5ZC75ZCI44CA4pahIOS4pOS7veWdh+WQu+WQiOOAgOKWoSDku4UgQeOAgOKWoSDku4UgQuOAgOKWoSDlvoXmoLgKLSDlt6bls7DlrZjlnKjjgIDilqEg5bey6K+B5a6e44CA4pahIOW3suaOkumZpOOAgOKWoSDlvoXlrpoKLSDoh6rliqjooaXls7DjgIDilqEg5YWB6K6444CA4pahIOaague8kwotIOaUr+aMgeihpeWzsOeahOadoeS7tuOAgF9fX19fX19fCi0g5Lqk5o6l5oSP6KeB44CAX19fX19fX18KCuetvue9suS6uuOAgF9fX19fX19f44CA44CA44CAIOaXpeacn+OAgF9fX19fX19fCgrku4XpmZDov5nlr7nlhazlvIDlkIjmiJDmm7LpnaLlj4rmjIflrprmtYvph4/mnaHku7bjgILmsqHmnInnrKzlm5vmrKHlrp7mtYvvvIzkuZ/mnKrku47ljp/lp4vngrnkupHph43lu7rmm7LpnaLjgILmraTlpITnrb7nvbLkuLrmlZnlraborrDlvZXvvIzkuI3og73nlKjkvZzorr7lpIfmiJbnlJ/kuqfmlL7ooYzlh63or4HjgILnoJTnqbbogIXnvbLlkI3kuI3ku6Pmm7/loavlhpnogIXnrb7lrZfjgIIKClvlhazlvIDlpI3nrpddKGh0dHBzOi8vaXFmZ2MuY29tL2Fib3V0L2NvZHkvcmVzZWFyY2gvcnNpLXRocmVlLXJlYWRpbmdzLykgwrcgW+WIpOaWreaJueazqF0oaHR0cHM6Ly95a2QwOTI2LmdpdGh1Yi5pby9haS1ldmlkZW5jZS1sYWIvaW5kdXN0cmlhbC1yc2kvI3JldmlldykgwrcgW+WOn+iEmuacrF0oaHR0cHM6Ly9naXRodWIuY29tL3lrZDA5MjYvYWktZXZpZGVuY2UtbGFiL2Jsb2IvNzIxNzQ4MDgzNmViZTA1YTdjNDM5MTZmODJkYzc2ZjIxOWE5NTFkYi92ZXJpZnkucHkpCg==",
+  "mime": "text/markdown"
+ },
+ "sample.md": {
+  "file": "验收单-虚构填写示例.md",
+  "bytes": "IyDngrnkupHooaXlhajpqozmlLbljZUgwrcg6Jma5p6E5aGr5YaZ56S65L6LIMK3IOmdnuWOhuWPsuetvuaUtuiusOW9lQoK5bel5LiaIFJTSSDkuKrkurrnoJTnqbbjgIAv44CA56CU56m25LiO56S65L6L6K6+6K6h44CA5p2o5Yev6L+q77yIQ29kee+8iQoK5ZCI5oiQ5qC35L6LIDAx44CAL+OAgOWFrOW8gOaVsOaNriA3MjE3NDgw44CAL+OAgOe7g+S5oCB2MS4wCgojIyAwMeOAgOaUtuS7tuWSjOWIneWIpAoKLSBjYW5kaWRhdGUtQS5jc3bjgIDku4Xlj7Pls7AKLSBjYW5kaWRhdGUtQi5jc3bjgIDlj4zls7AKLSDmiJHnmoTliJ3liKTjgIDlj6rnlZkgQuOAguaIkei1t+WIneaKiuW3puaOoumSiOivu+aVsOW9k+aIkOS6huWtmOWcqOW3puWzsOeahOivgeaNruOAggoKIyMgMDLjgIDkuInmrKHlpI3nrpcKCuaMieW3puaOoumSiOOAgeWPs+aOoumSiOWSjOWPguiAg+S9jee9rueahOmhuuW6j+WIhuWIq+aguOWvuSBtZWFuICsgZGVsdGEgPSByZWFkaW5n44CC5Y6f5aeL5YiG5pWw5piv5qC45a+55Z+65YeG44CC5YWI56Gu6K6k5Lik6L6555qE5Yqg5ZKM5Z2H56ym5ZCI5Y6f5aeL5YiG5pWw77yM5YaN5aGr57K+56Gu5beu5YC844CCCgp8IOa1i+mHj+S9jee9riB8IOWFrOW8gOivu+aVsCB8IOe6puWAvCB8IEEg4oiSIEIgfAp8LS0tfC0tLXwtLS06fC0tLTp8Cnwg5bem5o6i6ZKIIHwgMjY0MTYxLzI2MjE0NCB8IDEuMDA3Njk0IHwgMCB8Cnwg5Y+z5o6i6ZKIIHwgMTI0Mjk3MTAxNDA5LzEyMDc5NTk1NTIwMCB8IDEuMDI4OTg0IHwgMCB8Cnwg5Y+C6ICD5L2N572uIHwgNTcwMjU5OTkyOTM5MjY1NjI3NjkvNTY5OTg2ODI3ODM5MDc4NDAwMDAgfCAxLjAwMDQ3OSB8IDAgfAoK5qC45a+557uT5p6c44CA5YWt6KGM5YiG6aG55Z2H5LiO5YWs5byA6K+75pWw5ZC75ZCI77yM5LiJ5qyh5beu5YC86YO95Li66Zu244CCCgojIyAwM+OAgOWbuuWumuWkhOeQhueahOWQjuaenAoKLSDkuIDlvovovpPlh7rlj4zls7DjgIBBIOiiq+a3u+S6huW3puWzsAotIOS4gOW+i+i+k+WHuuS7heWPs+WzsOOAgEIg6KKr5ryP5o6J5bem5bOwCgojIyAwNOOAgOWkjeaguOaEj+ingQoKLSDor7vmlbDlkLvlkIjjgIDkuKTku73lnYflkLvlkIjjgIIKLSDlt6bls7DlrZjlnKjjgIDlvoXlrprjgIJBIOS5n+iDvee7meWHuuW3puaOoumSiOivu+aVsO+8jOWwmuaXoOazleaOkumZpCBB44CCCi0g6Ieq5Yqo6KGl5bOw44CA5pqC57yT44CCCi0g5pSv5oyB6KGl5bOw55qE5p2h5Lu244CA54us56uL6KeC5rWL6K6h5YWl6K+v5beu5ZCO5o6S6ZmkIEHjgIHmlK/mjIEgQuOAggotIOS6pOaOpeaEj+ingeOAgOS/neeVmeS4pOS7veWAmemAieWSjOS4ieasoea1i+mHj+iusOW9le+8jOWFiOafpeWTquS4gOmhueihpea1i+WPr+S7peWMuuWIhuWug+S7rOOAguaaguS4jeiHquWKqOihpeWzsO+8jOS5n+S4jeaNruatpOWIoOmZpCBC44CCCgrnrb7nvbLkurrjgIDmnpfpnZLvvIjomZrmnoTnu4PkuaDogIXvvInjgIDjgIDjgIAg5pel5pyf44CAMjAyNi0xMi0zMe+8iOekuuS+i++8iQoK5LuF6ZmQ6L+Z5a+55YWs5byA5ZCI5oiQ5puy6Z2i5Y+K5oyH5a6a5rWL6YeP5p2h5Lu244CC5rKh5pyJ56ys5Zub5qyh5a6e5rWL77yM5Lmf5pyq5LuO5Y6f5aeL54K55LqR6YeN5bu65puy6Z2i44CC5q2k5aSE562+572y5Li65pWZ5a2m6K6w5b2V77yM5LiN6IO955So5L2c6K6+5aSH5oiW55Sf5Lqn5pS+6KGM5Yet6K+B44CC56CU56m26ICF572y5ZCN5LiN5Luj5pu/5aGr5YaZ6ICF562+5a2X44CCCgpb5YWs5byA5aSN566XXShodHRwczovL2lxZmdjLmNvbS9hYm91dC9jb2R5L3Jlc2VhcmNoL3JzaS10aHJlZS1yZWFkaW5ncy8pIMK3IFvliKTmlq3mibnms6hdKGh0dHBzOi8veWtkMDkyNi5naXRodWIuaW8vYWktZXZpZGVuY2UtbGFiL2luZHVzdHJpYWwtcnNpLyNyZXZpZXcpIMK3IFvljp/ohJrmnKxdKGh0dHBzOi8vZ2l0aHViLmNvbS95a2QwOTI2L2FpLWV2aWRlbmNlLWxhYi9ibG9iLzcyMTc0ODA4MzZlYmUwNWE3YzQzOTE2ZjgyZGM3NmYyMTlhOTUxZGIvdmVyaWZ5LnB5KQo=",
+  "mime": "text/markdown"
+ }
+};
+</script>
+<script src="tutorial.js"></script></body></html>
