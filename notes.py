@@ -125,6 +125,7 @@ def article(n, number, lead=''):
  <aside aria-label="点云补全验收练习">
   <strong>配套练习 · 工业 RSI 个人研究</strong>
   <div class="footnotes">{link("填写点云补全验收单", sheet)}{link(post_label, post)}</div>
+  <div class="footnotes">{link("工业点云重建实战：从两份候选结果到一张验收单", "https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/tutorial/")}</div>
   <p>先核对三次读数，再揭开两张合成曲面。分别记录你对左峰和自动补峰的判断，下载包含初判、复核证据和改判条件的验收记录。仅供合成案例练习。</p>
  </aside>"""
     if slug == "geo-rsi":

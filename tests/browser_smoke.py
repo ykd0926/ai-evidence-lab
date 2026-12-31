@@ -167,4 +167,7 @@ if __name__ == "__main__":
         exercise_local(chromium)
         from geo_sheet_smoke import exercise_geo_sheet
         exercise_geo_sheet(chromium)
+        from tutorial_smoke import exercise_tutorial
+        for width in (1366, 390):
+            exercise_tutorial(chromium, width)
         chromium.close()

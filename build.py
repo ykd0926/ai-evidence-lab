@@ -181,6 +181,39 @@ def write(path, content):
     dest.write_bytes(content.encode("utf-8"))
 
 
+def tutorial_archive():
+    """在离线版内嵌和在线版相同的交互、原图与固定版本复算包。"""
+    import base64
+    import zipfile
+
+    folder = ROOT / "industrial-rsi" / "tutorial"
+    html = read(folder / "index.html")
+    html = html.replace('<link rel="stylesheet" href="tutorial.css">',
+                        "<style>\n" + read(folder / "tutorial.css") + "</style>")
+    html = html.replace('<script src="tutorial.js"></script>',
+                        "<script>\n" + read(folder / "tutorial.js") + "</script>")
+    html = re.sub(r'<a id="offline"[^>]*>[^<]+</a>', '', html)
+    kit = folder / "kit.zip"
+    with zipfile.ZipFile(kit) as archive:
+        for image in ("peaks.png", "three-readings.png"):
+            encoded = base64.b64encode(archive.read("kit/" + image)).decode("ascii")
+            html = html.replace("../acceptance/" + image, "data:image/png;base64," + encoded)
+        encoded = base64.b64encode(kit.read_bytes()).decode("ascii")
+        html = html.replace('href="kit.zip"', f'href="data:application/zip;base64,{encoded}"')
+        target = ROOT / "dist" / "industrial-rsi" / "tutorial" / "offline.zip"
+        target.parent.mkdir(exist_ok=True, parents=True)
+        with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as out:
+            def add(name, data):
+                entry = zipfile.ZipInfo(name)
+                entry.create_system = 3
+                entry.external_attr = 0o100644 << 16
+                out.writestr(entry, data, compress_type=zipfile.ZIP_DEFLATED)
+            add("index.html", html.encode("utf-8"))
+            for name in archive.namelist():
+                add(name, archive.read(name))
+    return target
+
+
 if __name__ == "__main__":
     portable = standalone()
     for idx, item in enumerate(NOTES):
@@ -191,5 +224,6 @@ if __name__ == "__main__":
     write("index.html", page())
     write("assets/downloads.js",downloads())
     write("dist/ai-evidence-lab.html",portable)
-    print("OK · 1 首页 / 3 独立实验 / 3 份批注 / 3 份虚构示例 / 1 单文件版")
+    tutorial_archive()
+    print("OK · 1 份工业实战教程离线包 / 1 首页 / 3 独立实验 / 3 份批注 / 3 份虚构示例 / 1 单文件版")
 

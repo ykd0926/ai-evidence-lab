@@ -30,6 +30,16 @@
 
 在本地打开相应目录下的 `index.html`，或从项目根目录启动本地静态服务后访问 `/industrial-rsi/`、`/geo-rsi/`、`/recommendation/`。切换实验保留本次作答，刷新或关闭前请下载记录。批注也可以单独下载，下载内容不包含你的作答。
 
+## [工业点云重建实战：从两份候选结果到一张验收单](https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/tutorial/)
+
+杨凯迪（Cody）· 工业 RSI 个人研究
+
+收到仅右峰和双峰两份合成候选，能凭三次读数签字补峰吗？先记下初判，核对两份 CSV，分别检查添峰和漏峰的风险，再签署并下载自己的教学验收单。复算和签署在本机完成，无需登录。
+
+[下载完整离线包](https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/tutorial/offline.zip) · [复算包与空白验收单](https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/tutorial/kit.zip) · [作者示范](https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/tutorial/#review)
+
+解压后可直接用浏览器打开教程，或在 `kit` 目录运行 `python -X utf8 check_pair.py`。只核对公开合成测量分项，不包含原始扫描点云，练习签字不用于现场验收或生产放行。
+
 ## 只复核工业 RSI 这一题
 
 先看三次读数，判断该不该补回左峰。可以先切换 A、B 两张曲面，记录会注明揭晓前打开过哪些曲面。选好后点“记下判断，揭晓反例”。查看精确差值，点“填写并下载单题复核记录”，再写下你的判断和改判条件。允许保留待定或不同意作者。
