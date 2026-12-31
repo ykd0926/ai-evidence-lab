@@ -141,22 +141,132 @@ dialog::backdrop{background:rgba(10,31,34,.36)}
  body.article main{padding:0;max-width:none}article p,article ol,article .by,blockquote p{font-size:10.5pt;line-height:1.75}
  h1{font-size:20pt}article h2{font-size:14pt;break-after:avoid;margin-top:5mm}article table,article blockquote{break-inside:avoid}th,td{font-size:10pt;padding:2mm}
 }
-</style></head>
+</style><style>
+/* Direct access to the author's decision, independent of the working form. */
+.entry{display:grid;grid-template-columns:1fr 1fr;margin:19px 0 18px;border:1px solid #b8cdc6;border-radius:9px;scroll-margin-top:100px}
+.entry a{display:flex;align-items:center;justify-content:center;gap:15px;min-height:82px;padding:11px 6px;position:relative;border-radius:8px 0 0 8px;text-decoration:none;color:#2a4851;line-height:1.5}
+.entry a+a{border-radius:0 8px 8px 0;border-left:1px solid #b8cdc6}
+.entry svg{flex:none;color:var(--green);width:24px;height:24px}
+.entry strong,.entry small{display:block;color:inherit}
+.entry strong{font-size:17px;font-weight:680;letter-spacing:.01em}
+.entry small{font-size:14px;color:#47635f;margin-top:2px}
+.entry a:hover{background:#f4f9f7}
+.entry a:focus-visible,.return:focus-visible{outline:3px solid #b45a20;outline-offset:3px;z-index:1}
+.entry a[aria-current]{color:#075a4c;background:#e6f4ee;box-shadow:inset 0 -3px #086957}
+.entry a[aria-current]::after{content:"";position:absolute;right:15px;top:14px;height:9px;width:5px;border:solid var(--green);border-width:0 2px 2px 0;transform:rotate(42deg)}
+#author{scroll-margin-top:600px}
+#author:not(:target){display:none}
+#author:target ~ :is(.lede,#work,.tabs,#mount,.privacy){display:none}
+.judgment{background:#eff6f3;border-left:3px solid #187363;padding:18px 23px;margin:22px 0}
+.judgment h2{font-size:22px;line-height:1.45;color:#103b38;letter-spacing:-.02em;margin:4px 0 8px;text-wrap:pretty}
+.judgment .by{font-size:14px;color:#116553;font-weight:650}
+.judgment p{margin:0}
+.judgment p+p{margin-top:7px}
+.decision-note{font-size:14px;color:#4a6569}
+#author .evidence-line{margin:12px 0;line-height:1.85}
+#author .evidence-line b{display:block;color:var(--green);font-size:15px;margin-bottom:3px}
+#author .source-note{font-size:14px;color:#4c6369;margin:16px 0 22px;padding-top:15px;border-top:1px solid #cfddda}
+#author .rule-list{padding:0;list-style:none;margin:10px 0 18px}
+#author .rule-list li{padding:10px 0;display:grid;align-items:baseline;grid-template-columns:minmax(200px,35%) 1fr;gap:6px 20px;border-bottom:1px solid #d9e4e1}
+#author .rule-list li b{font-size:15px;color:#106352}
+#author .subhead{font-size:20px;line-height:1.55;letter-spacing:-.01em;margin:25px 0 10px;color:var(--ink)}
+#author .return{font-size:15px;font-weight:650;margin:16px 0 0;color:var(--green);display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}
+#author .open-img{display:block;cursor:zoom-in;width:100%}
+#author .open-img img{margin:auto}
+#author figure{margin:16px 0 20px}
+#author figcaption{text-align:center;color:#4c656a;font-size:14px;margin-top:10px}
+#author .teaching{font-size:14px;color:#8b4824;margin:0 0 4px;font-weight:650}
+#author .ruling{margin:0 0 12px}
+#author .case h2{margin-bottom:10px}
+#author .case blockquote{margin-bottom:7px}
+#author .answer+.answer{border-top:1px solid #e7edeb}
+#author .answer{line-height:1.85}
+@media(max-width:720px){
+ .entry{margin:17px 0;scroll-margin-top:104px}
+ .entry a{display:block;text-align:center;min-height:0;padding:11px 2px 13px}
+ .entry svg,.entry a::after{display:none}
+ .entry strong{font-size:16px}
+ .entry small{font-size:13px}
+ .judgment{padding:15px 16px;margin:18px 0;font-size:15px}
+ .judgment h2{font-size:19px}
+ #author .rule-list li{grid-template-columns:1fr;gap:1px}
+ #author .subhead{font-size:19px}
+ #author .evidence-line{font-size:15px}
+}
+@media(max-width:382px){.entry .cody{display:none}}
+@media(max-width:360px){.entry strong{font-size:15px}.entry small{font-size:12px}.entry a{padding-inline:1px}}
+@media print{.entry,#author .return,#author figcaption,#author .open-img{display:none!important}#author .rule-list li,.judgment{break-inside:avoid}}
+
+.entry{margin-bottom:11px;scroll-margin-top:15px}
+.pad .tabs{justify-content:flex-start;gap:28px;margin-top:4px}
+.pad .tabs button{font-size:15px;padding:9px 1px 11px}
+#author .evidence-line:last-of-type{margin-bottom:22px}
+@media(max-width:720px){.pad .tabs{gap:24px}.pad .tabs button{font-size:15px}.pad .privacy{margin:12px 0 15px}}
+</style>
+</head>
 <body class="form">
 <header><nav><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M14 5l5 5M4 20l5-1L21 7l-5-5L4 14zM12 20h9"/></svg> 反例实验室 <span class="rule"></span> <span class="quiet">GEO-RSI</span></span><a class="go" href="https://ykd0926.github.io/ai-evidence-lab/geo-rsi/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 3h12a3 3 0 0 1 3 3v15H6a3 3 0 0 1-3-3V4a1 1 0 0 1 1-1ZM3 18a3 3 0 0 1 3-3h13M8 7h7M8 11h4"/></svg> GEO-RSI 实验</a></nav></header>
 <main class="pad">
 <div class="eye">研究工具 <i></i> 评审单 v1.0</div>
 <h1>GEO 改稿评审单</h1>
 <p class="credit">评审单设计与批改示范　<b>杨凯迪（Cody）</b><span>深圳市千帆共创科技有限公司 CTO、<bdi class="nobreak">千帆 GEO 产品负责人</bdi></span></p>
-<noscript><style>.tabs,.privacy{display:none}</style></noscript><div class="tabs" role="group" aria-label="选择评审方式">
-<button type="button" data-mode="practice" aria-pressed="true">批改练习</button><button type="button" data-mode="own" aria-pressed="false">用自己的报告</button><button type="button" data-mode="demo" aria-pressed="false">作者示范</button></div>
-<p class="privacy" id="note">只在本机填写。切换页面内的选项不会丢失内容，离开前请下载记录。</p>
+<div class="entry" id="write" role="navigation" aria-label="选择填写或查看示范">
+ <a href="#write" id="writeLink"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7"/><path d="m16 5 3 3m-9 9-4 1 1-4L18 3a2.1 2.1 0 0 1 3 3Z"/></svg><span><strong>先独立填写</strong><small>做练习或用自己的报告</small></span></a>
+ <a href="#author" id="authorLink"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-3-2.1-6.5-2.3-10-1v14c3.5-1.3 7-1.1 10 1 3-2.1 6.5-2.3 10-1V5c-3.5-1.3-7-1.1-10 1Zm0 0v14"/></svg><span><strong>查看作者示范</strong><small>杨凯迪<span class="cody">（Cody）</span>的完整判断</small></span></a>
+</div>
+<noscript><style>body:has(#author:target) #authorLink,body:not(:has(#author:target)) #writeLink{background:#e6f4ee;box-shadow:inset 0 -3px #086957;color:#075a4c}#author .open-img{pointer-events:none}#author figcaption span{display:none}</style></noscript>
+<section id="author" aria-label="杨凯迪的完整改稿评审示范">
+<div id="demo">
+ <div class="judgment">
+  <p class="by">杨凯迪（Cody） · 千帆 GEO 产品负责人</p>
+  <h2>保留引文核验结果，改写单句归因，暂缓全站推广。</h2>
+  <p>我设计了这份评审单，逐句核对报告的结论。两份回答都引用了新说明，但当时同时改了三页。我保留原稿，把这句话单列为待验证项。</p>
+ </div>
+ <p class="decision-note">杨凯迪（Cody）负责改稿决策与研究解读。下文是他对三句模拟报告的个人批改。查看或下载示范不会改动你的评审记录。</p>
+ <h3 class="subhead">这次评审能用哪些证据？</h3>
+ <p class="evidence-line"><b>来宾登记题 · 离线评估</b>来宾先扫码登记，后来又经朋友介绍。怎么避免重复登记？改稿前，两份回答的引文都过长。三页一起修改后，两份回答都引用了新增的身份核实说明，均通过引文核验。当时没有单独测过这句话。</p>
+ <p class="evidence-line"><b>千帆 GEO 团队 · 另一组离线反例</b>团队构造了两种情形。前四组的引文核验结果逐项相同。换一组页面、加上同一句话后，情形 A 从未通过变为通过，情形 B 仍未通过。团队只核验了引文，未测线上推荐或排名。</p>
+ <p class="evidence-line">这组反例提醒我，换一页，结果就可能不同。来宾登记题仍缺少只改这一句话的对照。</p>
+ <section class="case">
+  <h2><em>01</em>引文核验</h2>
+  <p class="teaching">模拟报告原句</p>
+  <blockquote>改稿后，两份回答都引用了新增的身份核实说明。</blockquote>
+  <div class="ruling"><strong>保留</strong><span>杨凯迪（Cody）的批改意见</span></div>
+  <div class="answer"><b>证据与缺口</b><p>来宾登记题的两份改后回答，都能核到新增说明。仅限本次离线评估，不外推到全站。</p></div>
+  <div class="answer"><b>可写进报告的句子</b><p>在这次离线评估中，改稿后的两份回答都引用了新增的身份核实说明，且引文均通过核验。</p></div>
+  <div class="answer"><b>改判条件</b><p>若同版原答中有一份没有对应引文，或引文不能支持回答，我会撤回“两份都通过”，逐份重核。</p></div>
+ </section>
+ <section class="case">
+  <h2><em>02</em>单句归因</h2>
+  <p class="teaching">模拟报告原句</p>
+  <blockquote>正是这句话让两份回答通过了引文核验。</blockquote>
+  <div class="ruling"><strong>改写</strong><span>杨凯迪（Cody）的批改意见</span></div>
+  <div class="answer"><b>证据与缺口</b><p>同时改了三页，缺少保留其他改动、只拿掉这句话的版本。不能把三页合在一起的变化归给一句话。</p></div>
+  <div class="answer"><b>可写进报告的句子</b><p>三页同时修改后，两份回答的引文核验结果均由未通过变为通过。新增说明单独起了多大作用，现有记录无法判断。</p></div>
+  <div class="answer"><b>改判条件</b><p>固定问题、其余内容和核验标准，重复比较有无这句话。加句版稳定胜出，我才会先在这组采用。</p></div>
+ </section>
+ <section class="case">
+  <h2><em>03</em>推广与推荐</h2>
+  <p class="teaching">模拟报告原句</p>
+  <blockquote>建议全站加上这句话，品牌会更容易获荐。</blockquote>
+  <div class="ruling"><strong>暂缓</strong><span>杨凯迪（Cody）的批改意见</span></div>
+  <div class="answer"><b>证据与缺口</b><p>团队的离线反例中，换页后只有 A 通过。来宾登记题也没有提供推荐变化的证据。删去获荐承诺。</p></div>
+  <div class="answer"><b>可写进报告的句子</b><p>保留原稿，把新增说明列为待验证项。暂不写入全站改稿规范。</p></div>
+  <div class="answer"><b>改判条件</b><p>加句版在独立页面仍稳定胜出，才考虑扩大范围。谈推荐需比较改前改后明确优先推荐的份数，分母包含未推荐的有效回答。</p></div>
+ </section>
+</div></section>
+<noscript><style>
+ .tabs,.privacy{display:none}
+ @media print{body.form main.pad{display:block!important}body.form #paper{display:none!important}#author .answer{break-inside:avoid}}
+</style></noscript><div class="tabs" role="group" aria-label="选择评审方式">
+<button type="button" data-mode="practice" aria-pressed="true">批改练习</button><button type="button" data-mode="own" aria-pressed="false">用自己的报告</button></div>
+<p class="privacy" id="note">切换示范会保留本页的填写进度。内容只在本机，关闭或刷新前请下载记录。</p>
 <noscript><p>互动填写需要启用 JavaScript。也可以下载下方空白单，对照<a href="example.md" download="GEO改稿评审单-批改示范.md">杨凯迪的批改示范</a>练习。</p></noscript>
 <div id="mount"></div>
 <div class="actions" id="actions" hidden><button class="primary" id="save"><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg> <span>下载评审记录</span></button><button id="print"><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 12h1"/></svg> 打印 / 存为 PDF</button><button id="flip">对照作者示范</button><button class="subtle" id="reset">清空本页</button></div>
 <p id="status" role="status" aria-live="polite"></p>
 <footer><b>空白单</b><a href="blank.md" download="GEO改稿评审单-空白.md">Markdown</a><a href="blank-a4.pdf" download="GEO改稿评审单-A4.pdf">A4 打印版</a></footer><div class="refs" style="margin-bottom:9px"><b>批改示范</b><a href="example.md" download="GEO改稿评审单-批改示范.md">Markdown</a><a href="example-a4.pdf" download="GEO改稿评审单-批改示范.pdf">A4 打印版</a></div>
-<div class="refs"><a href="https://www.cnblogs.com/team-agent/p/24084033">来宾登记案例原文</a><a href="https://iqfgc.com/about/cody/research/geo-rsi/#findings">千帆 GEO 团队反例</a><a href="https://ykd0926.github.io/ai-evidence-lab/geo-rsi/#review">杨凯迪的批注</a><a href="https://ykd0926.github.io/ai-evidence-lab/recheck/#geo-rsi">复算与纠错</a></div><p class="legal">填写人对自己的判断负责。作者署名仅指评审单设计与批改示范。</p>
+<div class="refs"><a target="_blank" rel="noopener noreferrer" href="https://www.cnblogs.com/team-agent/p/24084033">来宾登记案例原文</a><a target="_blank" rel="noopener noreferrer" href="https://iqfgc.com/about/cody/research/geo-rsi/#findings">千帆 GEO 团队反例</a><a target="_blank" rel="noopener noreferrer" href="https://ykd0926.github.io/ai-evidence-lab/geo-rsi/#review">杨凯迪的批注</a><a target="_blank" rel="noopener noreferrer" href="https://ykd0926.github.io/ai-evidence-lab/recheck/#geo-rsi">复算与纠错</a></div><p class="legal">填写人对自己的判断负责。作者署名仅指评审单设计与批改示范。</p>
 </main>
 <dialog id="ask"><h2>清空当前填写内容？</h2><p>只清空当前模式，另一个模式的记录会保留。清空后无法恢复。</p><div class="actions"><button id="cancel" autofocus>取消</button><button class="primary" id="erase">确认清空</button></div></dialog>
 <section id="paper"></section>
@@ -169,23 +279,23 @@ const names={practice:'来宾登记练习',own:'单条报告复核',demo:'杨凯
 const fields={ref:'证据与缺口',edit:'可写进报告的句子',cond:'改判条件'};
 const h={ref:'写出原文、对应回答或页码。能支持哪一句，还缺什么？',edit:'把判断写成接手人可以直接使用的一句话。',cond:'补哪一份对照，看到什么结果，你会怎么改？'};
 const choices=['保留','改写','暂缓','暂不判断'];
-let mode='practice';
+let mode='practice',lastEdit='practice';
 function block(mode,n){
- const demo=mode==='demo', own=mode==='own',s=data.samples[n], key=mode+n;
+ const own=mode==='own',s=data.samples[n], key=mode+n;
  const initial=own?'<label for="'+key+'claim">报告原句</label><textarea rows="2" id="'+key+'claim" placeholder="抄下你想复核的一句结论，请先去掉敏感信息。"></textarea>':'<blockquote>'+s.claim+'</blockquote>';
  const topic=own?'复核一条报告结论':s.title;
- const verdict=demo?'<div class="ruling"><strong>'+s.choice+'</strong><span>杨凯迪（Cody）的批改示范</span></div>':'<fieldset><legend>我的处置</legend>'+choices.map((c,i)=>'<label><input type="radio" name="'+key+'choice" value="'+c+'"><span>'+c+'</span></label>').join('')+'</fieldset>';
- return '<section class="case"><h2><em>'+('0'+(n+1))+'</em>'+topic+'</h2>'+initial+verdict+Object.keys(fields).map(k=>demo?'<div class="answer"><b>'+fields[k]+'</b><p>'+s[k]+'</p></div>':'<label for="'+key+k+'">'+fields[k]+'</label><textarea rows="2" id="'+key+k+'" placeholder="'+h[k]+'"></textarea>').join('')+'</section>';
+ const verdict='<fieldset><legend>我的处置</legend>'+choices.map((c,i)=>'<label><input type="radio" name="'+key+'choice" value="'+c+'"><span>'+c+'</span></label>').join('')+'</fieldset>';
+ return '<section class="case"><h2><em>'+('0'+(n+1))+'</em>'+topic+'</h2>'+initial+verdict+Object.keys(fields).map(k=>'<label for="'+key+k+'">'+fields[k]+'</label><textarea rows="2" id="'+key+k+'" placeholder="'+h[k]+'"></textarea>').join('')+'</section>';
 }
 function sheet(m){
- const demo=m==='demo', own=m==='own';
- const example='<aside><h2>'+(demo?'杨凯迪（Cody）的批改示范':'来宾登记 · 离线评估')+'</h2><p>'+(demo?data.own:data.evidence)+'</p><p class="edge">'+(demo?'以下三句是为教学拟写的模拟报告。批改代表个人判断，离线反例由千帆 GEO 团队构造。':'请逐句写下评审意见，再切换到「作者示范」对照。三条报告原句均为模拟。')+'</p></aside>';
+ const own=m==='own';
+ const example='<aside><h2>来宾登记 · 离线评估</h2><p>'+data.evidence+'</p><p class="edge">三条报告原句均为模拟。可以先逐句写下评审意见，再查看作者示范。</p></aside>';
  const free='<aside><h2>一次看一句</h2><p>请先脱敏。写下报告的原话，再对照同一版证据，把你愿意保留的判断和改判条件分开写。</p></aside>';
  const legend='<details><summary>查看团队构造的离线反例</summary><p>'+data.boundary+'</p><p>这组反例不能补上来宾登记题当时缺失的对照。</p></details>';
  const meta='<div class="meta"><label>填写人（可选）<input type="text" autocomplete="off" id="'+m+'who" placeholder="姓名或代号"></label><label>日期（可选）<input type="date" id="'+m+'day"></label><label>报告版本或编号（可选）<input type="text" autocomplete="off" id="'+m+'ver" placeholder="例如，第 2 版"></label></div>';
- return '<div id="'+m+'" '+(m==='practice'?'':'hidden')+'>'+(own?free:example+legend)+(demo?'':meta)+(own?[0]:[0,1,2]).map(n=>block(m,n)).join('')+'</div>';
+ return '<div id="'+m+'" '+(m==='practice'?'':'hidden')+'>'+(own?free:example+legend)+meta+(own?[0]:[0,1,2]).map(n=>block(m,n)).join('')+'</div>';
 }
-$('mount').innerHTML=Object.keys(names).map(sheet).join('');
+$('mount').innerHTML=['practice','own'].map(sheet).join('');
 $('actions').hidden=false;
 function read(){
  const example=mode==='demo',own=mode==='own';
@@ -201,11 +311,14 @@ function read(){
 }
 function change(m){
  mode=m;
+ if(m!=='demo')lastEdit=m;
+ updateEntryG();
  for(const k of Object.keys(names))$(k).hidden=k!==m;
  document.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.mode===m?'true':'false'));
- $('reset').hidden=m==='demo';$('flip').hidden=m==='own';$('flip').textContent=m==='practice'?'对照作者示范':'回到批改练习';
+ $('reset').hidden=m==='demo';
+ $('flip').textContent=m==='demo'?(lastEdit==='own'?'返回我的报告':'返回批改练习'):'对照作者示范';
  $('save').querySelector('span').textContent=m==='demo'?'下载作者示范':'下载评审记录';
- $('note').textContent=m==='demo'?'示范与填写区相互独立，查看示范不会覆盖你的评审意见。':'只在本机填写。切换上方选项会保留内容，关闭或刷新前请下载记录。';
+
  status();
 }
 function status(){
@@ -252,5 +365,48 @@ function paper(){
 }
 window.addEventListener('beforeprint',paper);
 $('print').onclick=()=>{paper();window.print()};
-$('flip').onclick=()=>{change(mode==='demo'?'practice':'demo');const tab=document.querySelector('.tabs [aria-pressed="true"]');tab.focus({preventScroll:true});tab.scrollIntoView({block:'start'});};change('practice');
+
+
+function selectEntry(demo,title,hint){
+ const write=document.getElementById('writeLink'),author=document.getElementById('authorLink');
+ const active=demo?author:write;
+ (demo?write:author).removeAttribute('aria-current');
+ active.setAttribute('aria-current','location');
+ write.querySelector('strong').textContent=title;
+ write.querySelector('small').textContent=hint;
+}
+function focusEntry(){
+ const current=document.querySelector('.entry [aria-current]');
+ current.focus({preventScroll:true});
+ window.scrollTo(0,0);
+}
+
+function updateEntryG(){
+ const demo=mode==='demo',own=lastEdit==='own';
+ const started=Array.from($(lastEdit).querySelectorAll('input,textarea')).some(x=>x.type==='radio'?x.checked:x.value.trim()!=='');
+ selectEntry(demo,started?'继续填写':(demo?'填写评审单':'先独立填写'),demo||started?(own?'用自己的报告':'来宾登记练习'):'做练习或用自己的报告');
+}
+$('mount').addEventListener('input',updateEntryG);
+$('erase').addEventListener('click',updateEntryG);
+function routeG(){
+ const requested=location.hash==='#author'?'demo':lastEdit;
+ if(mode!==requested)change(requested);
+}
+function openEntry(hash){
+ location.hash=hash;
+ routeG();
+}
+for(const link of [$('authorLink'),$('writeLink')]){
+ link.addEventListener('click',event=>{
+  if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  openEntry(link.hash);
+ });
+}
+$('flip').onclick=()=>openEntry(mode==='demo'?'#write':'#author');
+window.addEventListener('hashchange',()=>{
+ routeG();
+ if(location.hash==='#write'||location.hash==='#author')focusEntry();
+});
+change(location.hash==='#author'?'demo':'practice');
 </script></body></html>
