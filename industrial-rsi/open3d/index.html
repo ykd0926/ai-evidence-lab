@@ -28,7 +28,7 @@
 <details class="guide"><summary>杨凯迪的四组批注与改判条件</summary>
 <p>两份点云各遮挡 1,089 点，余下 8,712 点完全相同。按中心均高减外环均高至少 0.20 的教学判据，原网格对 A 无峰相符，平均绝对误差为 0.05647。对 B 漏峰，误差为 0.12433。</p>
 <p>人为补峰后，对 A 添峰，误差为 0.04915。对 B 有峰相符，误差为 0.08071。A 的平均误差下降，补出的峰却不存在。</p>
-<p>我会签署共同输入与网格的复核结果，保留对原形的判断。独立补测计入误差后仍支持 B 且排除 A，才在这两个候选中支持补峰。这是合成练习，不能推算现场精度。</p></details></article></noscript>
+<p>我会签署共同输入与网格的复核结果，保留对原形的判断。独立补测计入误差后仍支持 B 且排除 A，才在这两个候选中支持补峰。这是合成练习，不能推算现场精度。</p></details><p class="fine"><strong>配套技术文章</strong>　<a href="https://www.cnblogs.com/team-agent/p/24139118" target="_blank" rel="noopener noreferrer">Python + Open3D 点云重建实战：平均误差降了，为什么中心 49 个点全变差了？</a></p></article></noscript>
 <div id="lab" hidden><nav class="steps" aria-label="实战步骤"><button data-step="0"><b>01</b>点云遮挡</button><button data-step="1"><b>02</b>网格重建</button><button data-step="2"><b>03</b>对照核验</button><button data-step="3"><b>04</b>签署意见</button></nav>
 <div id="anchor" tabindex="-1"></div>
 <section class="work" id="work">
@@ -65,7 +65,7 @@
 <section id="compare" hidden class="sheet">
 <div class="over">对照记录　/　同一遮挡区</div><h2>误差变小，结构就对了吗？</h2>
 <p class="sub">点一行切换上方对照。按同一色标绘制每个点的绝对误差，浅色表示误差小。只统计遮挡区，不混入可见点。</p>
-<div class="matrix" id="matrix"></div><div class="scale"><span>0</span><i></i><span>≥ 0.60</span><span>灰色为未命中</span></div><div id="finding"></div>
+<div class="matrix" id="matrix"></div><div class="scale"><span>0</span><i></i><span>≥ 0.60</span><span>灰色为未命中</span></div><div id="finding"></div><p class="fine"><strong>配套技术文章</strong>　<a href="https://www.cnblogs.com/team-agent/p/24139118" target="_blank" rel="noopener noreferrer">Python + Open3D 点云重建实战：平均误差降了，为什么中心 49 个点全变差了？</a></p>
 <details class="guide"><summary>查看测量位置、判据与复算公式</summary>
 <p>网格间距 0.025。以 (−0.55, 0) 为圆心，用半径不超过 0.10 的 49 个点作中心区，半径在 0.30 到 0.375 之间的 272 个点作外环。高差为中心区平均高度减外环平均高度。高差 ≥ 0.20 记作本练习的“有峰”。这是预先约定的局部判据，不检验完整形状。</p>
 <p>逐点误差为预测高度减同坐标参考高度。MAE 为所有命中点的绝对误差之和除以命中数。只要缺口里有一条射线没命中，结构记待核，绝不补零。曲面按射线采样绘制，完整三角网格以 PLY 文件为准。</p>
