@@ -77,6 +77,16 @@ def online(html):
     html, count = re.subn(r'<button class="(\w+)" data-dl="bundle"([^>]*)>(.*?)</button>',
                           download, html)
     assert count == 2 and "noindex" not in html
+    # Keep the article next to the results, outside the interactive redraw targets.
+    reading = (
+        '<p class="fine"><strong>配套技术文章</strong>　'
+        '<a href="https://www.cnblogs.com/team-agent/p/24139118" target="_blank" rel="noopener noreferrer">'
+        'Python + Open3D 点云重建实战：平均误差降了，为什么中心 49 个点全变差了？</a></p>'
+    )
+    finding = '<div id="finding"></div>'
+    assert html.count(finding) == 1
+    html = html.replace(finding, finding + reading)
+
     static = '''<style>.manual,.minimal,#reset{display:none}</style>
 <p><a download href="synthetic-XYZ.zip">两份合成点云</a> · <a download href="acceptance.md">空白验收单</a>
  · <a download href="audit.csv">逐点误差</a></p>
@@ -84,7 +94,7 @@ def online(html):
 <p>两份点云各遮挡 1,089 点，余下 8,712 点完全相同。按中心均高减外环均高至少 0.20 的教学判据，原网格对 A 无峰相符，平均绝对误差为 0.05647。对 B 漏峰，误差为 0.12433。</p>
 <p>人为补峰后，对 A 添峰，误差为 0.04915。对 B 有峰相符，误差为 0.08071。A 的平均误差下降，补出的峰却不存在。</p>
 <p>我会签署共同输入与网格的复核结果，保留对原形的判断。独立补测计入误差后仍支持 B 且排除 A，才在这两个候选中支持补峰。这是合成练习，不能推算现场精度。</p></details>'''
-    return html.replace("</article></noscript>", static + "</article></noscript>")
+    return html.replace("</article></noscript>", static + reading + "</article></noscript>")
 
 
 def build():
