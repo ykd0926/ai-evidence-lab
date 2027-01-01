@@ -1,4 +1,5 @@
 """The published and downloadable versions use the same four anonymized cases."""
+import csv
 import json
 import re
 import unittest
@@ -35,13 +36,32 @@ class GeoTutorialTests(unittest.TestCase):
                 self.assertIn(case[k], demo)
         self.assertNotIn("杨凯迪的判断　", blank)
 
+    def test_review_sheet(self):
+        with (FOLDER / "review.csv").open(encoding="utf-8-sig", newline="") as f:
+            header, *rows = csv.reader(f)
+        self.assertEqual(header[6:10], ["引用乙", "进入建议", "整轮可选", "明确优先"])
+        self.assertEqual(len(rows), 5)
+        values = [list(map(int, row[6:10])) for row in rows]
+        self.assertEqual(values[:-1], [[1, 0, 0, 0], [1, 1, 1, 0], [1, 0, 0, 0], [1, 1, 0, 0]])
+        self.assertEqual([sum(col) for col in zip(*values[:-1])], values[-1])
+        self.assertEqual(values[-1], [4, 2, 1, 0])
+        for file in ("index.html", "review.html"):
+            html = (FOLDER / file).read_text("utf-8")
+            self.assertNotIn("noindex", html)
+            self.assertIn('href="review.csv"', html)
+            cases = json.loads(html.split("const examples=", 1)[1].split(",meta=", 1)[0])
+            for case, row in zip(cases, rows[:-1], strict=True):
+                self.assertEqual([case[k] for k in ("quote", "why", "change")],
+                                 [row[4], row[10], row[11]])
+
     def test_bundle(self):
         with zipfile.ZipFile(geo_tutorial_archive()) as z:
-            self.assertEqual(set(z.namelist()), {"index.html", "blank.md", "author.txt"})
-            for name in ("blank.md", "author.txt"):
+            self.assertEqual(set(z.namelist()), {"index.html", "review.html", "blank.md", "author.txt", "review.csv"})
+            for name in ("blank.md", "author.txt", "review.csv"):
                 self.assertEqual(z.read(name), (FOLDER / name).read_bytes())
             html = z.read("index.html").decode()
             self.assertNotIn("data-online", html)
+            self.assertNotIn("data-online", z.read("review.html").decode())
             self.assertNotIn('<script src=', html)
             self.assertIn('href="blank.md"', html)
             self.assertIn('href="author.txt"', html)

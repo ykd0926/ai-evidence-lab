@@ -215,16 +215,16 @@ def tutorial_archive():
 
 
 def geo_tutorial_archive():
-    """打包同一份公开练习和两件静态附件，移除联网入口。"""
+    """打包独立练习、作者评审表、复核单和逐条批改，移除联网入口。"""
     import zipfile
 
     folder = ROOT / "geo-rsi/tutorial"
     target = ROOT / "dist/geo-rsi/tutorial/offline.zip"
     target.parent.mkdir(exist_ok=True, parents=True)
     with zipfile.ZipFile(target, "w") as archive:
-        for name in ("index.html", "blank.md", "author.txt"):
+        for name in ("index.html", "review.html", "blank.md", "author.txt", "review.csv"):
             content = (folder / name).read_bytes()
-            if name == "index.html":
+            if name.endswith(".html"):
                 content = re.sub(rb'<a data-online [^>]+>[^<]+</a>', b'', content)
             item = zipfile.ZipInfo(name)
             item.create_system = 3
