@@ -6,3 +6,4 @@ dist/
 .env
 *.local
 my-notes/
+industrial-rsi/open3d/out/

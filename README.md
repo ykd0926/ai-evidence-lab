@@ -30,6 +30,12 @@
 
 在本地打开相应目录下的 `index.html`，或从项目根目录启动本地静态服务后访问 `/industrial-rsi/`、`/geo-rsi/`、`/recommendation/`。切换实验保留本次作答，刷新或关闭前请下载记录。批注也可以单独下载，下载内容不包含你的作答。
 
+## [用 Python 和 Open3D 重建一块缺失曲面，补出来的左峰能验收吗？](https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/open3d/)
+
+**杨凯迪（Cody） · 工业 RSI 个人研究**。两份新合成点云遮挡后留下完全相同的 8,712 个点。先独立重建，再用两份完整参考检验误补和漏补。对无左峰的 A，人为补峰使平均绝对误差从 0.05647 降至 0.04915，却添出了不存在的峰。仅用于这组教学条件，不代表现场精度。
+
+[下载实验包](https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/open3d/Cody-Open3D-Lab-v1.0.zip) · [源码与分步命令](industrial-rsi/open3d/) · [验收单](industrial-rsi/open3d/验收单.md) · [逐点误差](industrial-rsi/open3d/sample/audit.csv)
+
 ## [工业点云重建实战：从两份候选结果到一张验收单](https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/tutorial/)
 
 杨凯迪（Cody）· 工业 RSI 个人研究

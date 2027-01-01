@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="author" content="杨凯迪（Cody）"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>用 Python 和 Open3D 重建一块缺失曲面，补出来的左峰能验收吗？｜杨凯迪（Cody）</title><style>@@CSS@@</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="redo" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="M12 2 2.5 7.4v10L12 23l9.5-5.6v-10ZM3 7.5l9 5 9-5M12 13v9"/></symbol>
+<symbol id="slice" viewBox="0 0 24 24"><path d="M3 3v17h18M5 15l4-6 3 5 5-10 4 11"/></symbol></defs></svg>
+<header><div class="wrap bar"><div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#0e554f"/><g stroke="#8af8d9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 23 11 16 15 20 22 8 31 23"/><path d="M5 26 11 21 15 24 22 15 30 26" opacity=".75"/><path d="M6 29 12 26 15 28 22 22 29 29" opacity=".45"/></g></svg>反例实验室<span>工业 RSI</span></div>
+<div class="flex"><button class="minimal" id="jump">复跑指南</button><button class="solid" data-dl="bundle" id="pack"><svg><use href="#down"/></svg>下载实验包</button></div></div></header>
+<main class="wrap">
+<div class="heading"><div class="eyebrow"><b></b>工业点云重建实战 <i></i> 合成实验 <i></i> V1.0</div>
+<h1><span>用 Python 和 Open3D</span> 重建一块缺失曲面，<wbr><em>补出来的左峰能验收吗？</em></h1>
+<div class="by"><strong>杨凯迪（Cody）</strong><span>工业 RSI 个人研究</span><span>Python 3.11 · Open3D 0.19.0</span></div>
+<p>杨凯迪构造了两份合成点云，把同一位置遮住。你来重建缺口，再决定能否在验收单上写下“左侧确实有一座峰”。</p></div>
+<noscript><article class="sheet"><h2>离线复核</h2><p>启用 JavaScript 可旋转、判读和填写。也可在解压后的目录运行 <code>python lab.py</code>，对照 README.md 和验收单.md 手工复核。杨凯迪（Cody）用新合成的 A、B 两份参考说明，即使共同输入能生成网格，也不能单凭它证明遮挡区原本的峰形。</p></article></noscript>
+<div id="lab" hidden><nav class="steps" aria-label="实战步骤"><button data-step="0"><b>01</b>点云遮挡</button><button data-step="1"><b>02</b>网格重建</button><button data-step="2"><b>03</b>对照核验</button><button data-step="3"><b>04</b>签署意见</button></nav>
+<div id="anchor" tabindex="-1"></div>
+<section class="work" id="work">
+<div class="viewer"><div class="vtop"><div class="vname"><i></i><span id="viewTitle">遮挡范围预览</span></div>
+<div class="vtools"><button id="orbit" aria-pressed="true"><svg><use href="#cube"/></svg>立体</button><button id="sliceBtn" aria-pressed="false"><svg><use href="#slice"/></svg>剖面</button><button id="resetCam" aria-label="复位视角" title="复位视角"><svg><use href="#redo"/></svg></button></div></div>
+<div class="stage"><canvas id="canvas" tabindex="0" aria-label="遮挡后的合成点云，可左右拖动或用方向键旋转"></canvas><div class="vhint" id="vHint">左右拖动旋转</div></div>
+<div class="legend" id="legend"></div><div class="vstats" id="vstats"></div></div>
+<div class="rail">
+<section class="pane" id="p0"><div class="over">01 / 04　输入核对</div><h2>遮住左侧，还能分出 A、B 吗？</h2>
+<p>每份原始点云有 <b>9,801</b> 个 XYZ 点。按同一坐标窗口各删去 33 × 33 个点，再按行比较所有可见坐标。</p>
+<div class="filepair"><button data-dl="A"><svg><use href="#down"/></svg>A.ply</button><button data-dl="B"><svg><use href="#down"/></svg>B.ply</button></div>
+<p class="fine">可直接用内置点云。想先独立判断，请暂不查看完整参考。页面不会上传你的文件。</p>
+<details class="smallBox"><summary>用下载的两份 PLY 自行核对</summary><label class="import">选择本练习的 A.ply 和 B.ply<input type="file" multiple accept=".ply" id="pair"></label><div role="status" id="checkPair"></div></details>
+<aside class="personal" id="personal"><b>杨凯迪的实验约定</b>先把完整曲面留作评分，只让重建程序看到剩余的坐标。法向量也要在遮挡后重新计算。</aside><div id="maskNote" class="callout" hidden></div>
+<button id="mask" class="solid wide">应用遮挡，逐点比对　→</button></section>
+<section class="pane" hidden id="p1"><div class="over">02 / 04　同一份输入</div><h2>只重建一次，先别看答案</h2>
+<p>只用剩余点重算法向量，运行 Open3D 泊松重建。先保存网格，再用射线读取缺口位置的高度。</p>
+<button id="compute" class="solid wide">载入 Open3D 实跑结果　→</button>
+<p class="fine">页面回放随包的实跑结果。在本机执行 <code>python lab.py</code> 后也能载入自己的 <code>out/run.json</code>。</p>
+<div class="flex how"><button class="link" id="howto">查看命令 ↓</button><label class="link upload">导入复跑结果<input type="file" id="loadRun" accept=".json"></label></div>
+<div role="status" id="loadNote"></div>
+<details class="smallBox"><summary>这次用什么标准判断有峰？</summary><p class="fine">以 (−0.55, 0) 为圆心，取中心 49 点与外环 272 点。中心均高减外环均高 ≥ 0.20 才记作本例有峰。缺口若有任一射线未命中，结构保留待核。</p></details><div id="initial" hidden><div class="rule"></div><fieldset><legend>只凭眼前的输入和网格，你会签哪句？</legend>
+<label class="opt"><input type="radio" name="guess" value="yes">原曲面有左峰，应补回</label>
+<label class="opt"><input type="radio" name="guess" value="no">原曲面没有左峰</label>
+<label class="opt"><input type="radio" name="guess" value="hold">只确认网格结果，原形待核</label></fieldset>
+<button id="reveal" class="solid wide">记录初判，揭开参考面　→</button></div></section>
+<section class="pane" hidden id="p2"><div class="over">03 / 04　揭开参考面</div><h2>同一块补面，分别对照 A 和 B</h2>
+<div class="choiceTitle">参考面</div><div class="pick"><button data-ref="0">A · 仅右峰</button><button data-ref="1">B · 双峰</button></div>
+<div class="choiceTitle">待验结果</div><div class="pick"><button data-model="0">原始网格</button><button data-model="1">假设补峰</button></div>
+<p class="fine">假设补峰是在原网格高度上人为叠加一个凸起，用来检查误补风险。它不属于 Open3D 的原始输出。</p>
+<div id="result" aria-live="polite"></div>
+<button class="link" id="toMatrix">核对四组逐点误差 ↓</button><button id="toSign" class="solid wide">填写验收单　→</button></section>
+</div></section><p id="msg" role="alert"></p>
+<section id="compare" hidden class="sheet">
+<div class="over">对照记录　/　同一遮挡区</div><h2>误差变小，结构就对了吗？</h2>
+<p class="sub">点一行切换上方对照。按同一色标绘制每个点的绝对误差，浅色表示误差小。只统计遮挡区，不混入可见点。</p>
+<div class="matrix" id="matrix"></div><div class="scale"><span>0</span><i></i><span>≥ 0.60</span><span>灰色为未命中</span></div><div id="finding"></div>
+<details class="guide"><summary>查看测量位置、判据与复算公式</summary>
+<p>网格间距 0.025。以 (−0.55, 0) 为圆心，用半径不超过 0.10 的 49 个点作中心区，半径在 0.30 到 0.375 之间的 272 个点作外环。高差为中心区平均高度减外环平均高度。高差 ≥ 0.20 记作本练习的“有峰”。这是预先约定的局部判据，不检验完整形状。</p>
+<p>逐点误差为预测高度减同坐标参考高度。MAE 为所有命中点的绝对误差之和除以命中数。只要缺口里有一条射线没命中，结构记待核，绝不补零。曲面按射线采样绘制，完整三角网格以 PLY 文件为准。</p>
+<p>保持原网格文件不动，另在左侧中心半径 0.30 内人为叠加最高 0.42 的平滑凸起。假设参数在揭开参考前固定。所有尺寸和误差均为无量纲教学值。</p>
+</details>
+<div class="flex bottom"><button data-dl="csv" class="outline"><svg><use href="#down"/></svg>下载逐点误差 CSV</button><button class="solid" id="signAgain">填写验收单 →</button></div></section>
+<section id="sign" hidden class="sheet"><div class="over">04 / 04　练习验收单</div><div class="split"><div><h2>这张交付单，你签哪几项？</h2><p class="sub" id="summary"></p></div><button class="outline" id="backCmp">回看对照</button></div>
+<form id="form" novalidate><div class="signgrid"><div>
+<fieldset><legend>1　遮挡后的输入与重建</legend><label class="opt"><input name="same" type="radio" value="pass">两份可见坐标相同，已生成共同网格</label><label class="opt"><input name="same" type="radio" value="unsure">证据不足，需重新核对输入或网格</label></fieldset>
+<fieldset><legend>2　分别判断下列两组的结构</legend><div class="fields2"><label>原网格对 B<select name="onB" id="onB"></select></label><label>假设补峰对 A<select name="onA" id="onA"></select></label></div></fieldset>
+<fieldset><legend>3　仅凭共同输入能确认原形吗？</legend><label class="opt"><input name="final" type="radio" value="yes">确认原来有左峰，批准补回</label><label class="opt"><input name="final" type="radio" value="no">确认原来没有左峰</label><label class="opt"><input name="final" type="radio" value="hold">暂不确认原形，补取独立证据</label></fieldset></div>
+<div><label class="field">你的验收意见<textarea required name="opinion" maxlength="700" placeholder="分别写清能验收的部分，以及需要退回的结论。"></textarea></label>
+<label class="field">什么证据能让你改判？<textarea required name="condition" maxlength="560" placeholder="准备在哪补测？计入误差后，如何检验两种候选？"></textarea></label>
+<div class="fields2"><label>练习署名<input name="signer" required maxlength="45" placeholder="可用代号"></label><label>复核人（选填）<input name="peer" maxlength="45" placeholder="留给下一位"></label></div>
+<p class="fine">只在本页内存中保留，刷新前请下载。签署为教学模拟，不具备工程验收效力。</p></div></div>
+<p role="alert" class="error" id="invalid"></p><div class="flex"><button type="submit" class="solid" id="submit">签署并对照作者意见</button><button class="outline" id="draft" type="button">下载当前草稿</button><button class="link" id="see" type="button">先看作者示范</button></div></form>
+<div id="receipt" hidden><div class="callout" id="signature"></div><div class="mini" id="signedRows"></div><div class="flex bottom"><button class="solid" id="download"><svg><use href="#down"/></svg>下载已签验收单</button><button class="outline" id="json">下载 JSON</button><button class="outline" id="print">打印 / 存为 PDF</button></div></div>
+<article id="author" hidden><div class="over">个人批注　/　杨凯迪（Cody）</div><h2>我会签网格结果，把“恢复了原形”退回</h2>
+<p id="diff"></p><p>在工业 RSI 个人研究中，我把“补上会怎样”和“不补会怎样”放到同一张验收单里。这次我把两张合成曲面不同的部分都遮住，要求重建只拿到剩余坐标。可见点完全一样，单看它们就没有依据在 A、B 之间做选择。</p>
+<p id="authorResult"></p>
+<p><b>我会在什么条件下改判？</b> 请在左侧中心和周围外环独立补测，记录坐标对齐和误差范围。新证据与 B 相容且排除 A，才在这两种候选中支持补峰。反过来只支持 A，就保留无峰。两者都相容，继续待核。若两者都不符，先查测量和候选，不能硬选一个。</p>
+<p class="fine">本例没有现场补测。参考面只在重建之后用于评分，不能当作现场可取得的独立证据。</p></article></section></div>
+<section class="sheet manual" id="manual"><div class="over">动手复跑　/　Python + Open3D</div><div class="split"><h2>从两份 PLY 开始，在本机重做一次</h2><button class="outline" data-dl="bundle"><svg><use href="#down"/></svg>下载实验包</button></div>
+<p>解压后在含 <code>lab.py</code> 的目录打开终端。推荐 Python 3.11，首次安装依赖需要联网。选好平台，复制下方命令，不需要显卡或平台账号。</p>
+<div class="tabs"><button data-os="win" aria-pressed="true">Windows</button><button data-os="unix" aria-pressed="false">macOS / Linux</button><button class="link" id="copy">复制命令</button></div><pre id="cmd">python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe lab.py</pre>
+<p class="fine">已经装好依赖时只需 <code>python lab.py</code>。浏览器可直接查看已跑结果，也可在第 02 步导入你生成的 <code>out/run.json</code>。页面会按其中的网格采样重新核算。</p>
+<details class="guide"><summary>逐步执行，确认重建时没有偷看参考</summary>
+<ol><li><code>python lab.py mask</code> 分别对 A、B 遮挡，只把相同的可见坐标写进 <code>out/visible.ply</code>。</li><li><code>python lab.py reconstruct</code> 只读可见点与遮挡凭据，重算法向量并保存 <code>out/surface.ply</code>。可在这一步将两份原始 PLY 暂时移出 data 目录，完成后移回。</li><li><code>python lab.py audit</code> 先核对文件版本，在网格上向下发射射线，再打开 A、B，输出逐点误差与复核记录。</li></ol>
+<p>在已激活的虚拟环境中运行以上命令，或把 python 换成上方的虚拟环境解释器路径。点云仅含三列坐标。完整示例文件在 sample 目录，本次复跑结果单独写入 out。</p></details>
+<p class="fine">若复跑出错，请修正后重跑。以前的输出会移到 out/history，请勿用旧记录替代本次结果。</p><div class="assetLinks"><button data-dl="inputs">两份原始合成点云 ZIP ↓</button><button data-dl="visible">共同输入 PLY ↓</button><button data-dl="mesh">示例网格 PLY ↓</button><button data-dl="template">空白验收单 ↓</button><button id="goLab">返回实验 ↑</button></div></section>
+<footer><b>杨凯迪（Cody） · 工业 RSI 个人研究</b>
+<p>本练习新生成两份合成点云，使用 Open3D 公开方法。点坐标没有从早期三次读数反推，也没有复现原研究样本。这里讨论的是特定遮挡条件下的可辨认性，不提供真实扫描、设备精度、生产参数或内部算法，不代表千帆 GEO 团队研究成果。</p>
+<div class="flex"><a href="https://iqfgc.com/about/cody/research/industrial-rsi/" target="_blank" rel="noopener">个人研究原文 ↗</a><a href="https://ykd0926.github.io/ai-evidence-lab/industrial-rsi/tutorial/" target="_blank" rel="noopener">三次读数复算 ↗</a><button id="reset" class="link">清空本次练习</button></div></footer></main>
+<dialog id="confirm"><h2 id="dlgTitle"></h2><p id="dlgText"></p><div class="flex"><button id="cancel" class="outline">取消</button><button class="solid" id="ok">继续</button></div></dialog><div id="toast" role="status" hidden></div>
+<script id="payload" type="application/json">@@DATA@@</script><script>@@JS@@</script></body></html>

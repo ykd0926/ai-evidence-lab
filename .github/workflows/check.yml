@@ -20,9 +20,30 @@ jobs:
       - run: python -X utf8 -m unittest discover -s tests
       - run: node --check assets/lab.js && node --check assets/mesh.js
       - run: python -X utf8 build.py
+      - run: node --check industrial-rsi/open3d/web/app.js && python -X utf8 industrial-rsi/open3d/build_page.py
       - name: Prepare headless Chromium
         run: |
           python -m pip install playwright==1.59.0
           python -m playwright install chromium --only-shell
       - name: Exercise all three labs and downloads on desktop and mobile
         run: python -X utf8 tests/browser_smoke.py
+      - name: Fill and export the Open3D acceptance sheet on desktop and mobile
+        run: python -X utf8 tests/open3d_browser.py
+  reconstruct:
+    name: Rebuild the Open3D surface and check the four decisions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: industrial-rsi/open3d/requirements.txt
+      - name: Prepare the public geometry example
+        run: |
+          python -m pip install --only-binary=:all: -r industrial-rsi/open3d/requirements.txt
+      - name: Check inputs, rebuild without references, then score 1,089 locations
+        run: python -X utf8 tests/open3d_replay.py

@@ -2,3 +2,7 @@
 *.png binary
 *.zip binary
 data/brand_pairs.csv -text -diff
+industrial-rsi/open3d/**/*.ply -text -diff
+industrial-rsi/open3d/sample/audit.csv -text
+industrial-rsi/open3d/requirements.txt -text
+industrial-rsi/open3d/sample/*.json -text
